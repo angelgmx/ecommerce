@@ -36,3 +36,4 @@ Descartamos **npm workspaces** porque permite importar dependencias no declarada
 
 - La separación entre núcleo y API la comprueba pnpm, no hay que acordarse.
 - Los comandos de la documentación pasan de `npm` a `pnpm`.
+- El núcleo se compila a `dist/` (JavaScript y tipos) y la API usa esa versión, no el código fuente. Hay que compilarlo antes de usar la API (`pnpm build:nucleo`).
