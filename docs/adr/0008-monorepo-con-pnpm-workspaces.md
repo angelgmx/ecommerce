@@ -1,4 +1,4 @@
-
+# ADR-0008: Monorepo con pnpm workspaces
 - **Estado:** aceptada
 - **Fecha:** 2026-12-02
 - **Fase:** 2
