@@ -8,6 +8,7 @@ Esta página es la visión general. Cada parte del sistema tiene su documento, q
 | Documento | Contenido | Estado |
 | --- | --- | --- |
 | Visión general (esta página) | Capas, módulos del núcleo, flujo de compra, principios y estrategia de pruebas | vigente |
+| [`monorepo.md`](monorepo.md) | Estructura del repositorio, qué hace cada fichero, cómo usa la API el núcleo y comandos | vigente |
 | [`api.md`](api.md) | Contrato de la API: recursos, rutas, códigos de estado y formato de error | fase 2 |
 | [`modelo-de-datos.md`](modelo-de-datos.md) | Entidades, relaciones, restricciones e índices | fase 3 |
 | [`seguridad.md`](seguridad.md) | Autenticación, autorización y revisión frente al OWASP Top 10 | fase 4 |
@@ -76,10 +77,6 @@ Toda entrada se valida antes de llegar al controlador; los errores del dominio s
 
 ## Estructura del repositorio
 
-![Estructura actual del repositorio](../assets/diagramas/estructura-actual.png)
-
-Desde la fase 2 el repositorio es un monorepo con dos paquetes ([ADR-0008](../adr/0008-monorepo-con-pnpm-workspaces.md)):
-
-![Estructura del monorepo](../assets/diagramas/estructura-monorepo.png)
+Desde la fase 2 el repositorio es un monorepo con pnpm workspaces ([ADR-0008](../adr/0008-monorepo-con-pnpm-workspaces.md)): el núcleo en `packages/nucleo` y la API en `apps/api`. Qué hace cada fichero y cómo se trabaja con él está en [`monorepo.md`](monorepo.md).
 
 ![Monorepo: la API importa el núcleo, nunca al revés](../assets/diagramas/monorepo.png)
