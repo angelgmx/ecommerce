@@ -80,8 +80,8 @@ Separar el núcleo y la API en paquetes ([ADR-0008](../adr/0008-monorepo-con-pnp
 
 **Criterios de aceptación:**
 - El historial de los ficheros del núcleo se conserva (`git mv`).
-- `npm test` en la raíz ejecuta los tests del núcleo y de la API.
-- La API importa el núcleo por nombre de paquete y arranca con `npm run start:dev -w @openecommerce/api`.
+- `pnpm test` en la raíz ejecuta los tests del núcleo y de la API.
+- La API importa el núcleo por nombre de paquete y arranca con `pnpm --filter @openecommerce/api start:dev`.
 - El ADR-0008 pasa a `aceptada`.
 
 ### 2.3 · Catálogo: lectura

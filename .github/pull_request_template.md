@@ -8,8 +8,8 @@
 
 ## Lista de comprobación
 
-- [ ] `npm run check` compila sin errores
-- [ ] `npm test` pasa
+- [ ] `pnpm check` compila sin errores
+- [ ] `pnpm test` pasa
 - [ ] La cobertura se mantiene por encima del 80 %
 - [ ] Los casos de error tienen tests
 - [ ] Documentación y ADR actualizados si hace falta
