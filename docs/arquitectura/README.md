@@ -78,8 +78,8 @@ Toda entrada se valida antes de llegar al controlador; los errores del dominio s
 
 ![Estructura actual del repositorio](../assets/diagramas/estructura-actual.png)
 
-Estructura prevista desde la fase 2, un monorepo con dos paquetes ([ADR-0008](../adr/0008-monorepo-con-pnpm-workspaces.md)):
+Desde la fase 2 el repositorio es un monorepo con dos paquetes ([ADR-0008](../adr/0008-monorepo-con-pnpm-workspaces.md)):
 
-![Estructura prevista del monorepo](../assets/diagramas/estructura-monorepo.png)
+![Estructura del monorepo](../assets/diagramas/estructura-monorepo.png)
 
 ![Monorepo: la API importa el núcleo, nunca al revés](../assets/diagramas/monorepo.png)

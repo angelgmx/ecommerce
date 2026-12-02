@@ -87,23 +87,24 @@ El núcleo no depende de ningún framework: son funciones puras en TypeScript. C
 
 ## Empezar
 
-**Requisitos:** Node.js 24 o superior y npm.
+**Requisitos:** Node.js 24 o superior y pnpm 12 (la versión exacta está fijada en `packageManager`).
 
 ```bash
 git clone https://github.com/angelgmx/ecommerce.git
 cd ecommerce
-npm install
-npm test
+pnpm install
+pnpm test
 ```
+
+El repositorio es un monorepo: el núcleo está en `packages/nucleo` y la API en `apps/api`. Los scripts de la raíz se ejecutan en todos los paquetes.
 
 | Script | Qué hace |
 | --- | --- |
-| `npm run dev` | Ejecuta el proyecto |
-| `npm run check` | Revisa los tipos con TypeScript |
-| `npm test` | Ejecuta los tests en modo vigilancia |
-| `npm run coverage` | Ejecuta los tests una vez y comprueba la cobertura mínima |
-
-Cada módulo se puede ejecutar por separado con Node, por ejemplo `node src/catalogo-remoto.ts`.
+| `pnpm build` | Compila el núcleo y la API |
+| `pnpm check` | Revisa los tipos con TypeScript |
+| `pnpm test` | Ejecuta los tests una vez |
+| `pnpm coverage` | Ejecuta los tests y comprueba la cobertura mínima |
+| `pnpm --filter @openecommerce/api start:dev` | Arranca la API en modo desarrollo |
 
 ## Decisiones de diseño
 

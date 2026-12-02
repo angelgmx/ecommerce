@@ -9,13 +9,13 @@ Gracias por el interés en openecommerce. Esta guía explica cómo proponer camb
 
 ## Entorno
 
-**Requisitos:** Node.js 24 o superior y npm.
+**Requisitos:** Node.js 24 o superior y pnpm 12 (la versión exacta está fijada en `packageManager`).
 
 ```bash
 git clone https://github.com/angelgmx/ecommerce.git
 cd ecommerce
-npm install
-npm test
+pnpm install
+pnpm test
 ```
 
 ## Flujo de trabajo
@@ -23,9 +23,9 @@ npm test
 1. Crea una rama desde `main` con un nombre descriptivo: `feat/carrito-api`, `fix/redondeo-cupon`.
 2. Haz commits pequeños siguiendo [Conventional Commits](https://www.conventionalcommits.org/es/).
 3. Antes de abrir el pull request:
-   - `npm run check` compila sin errores.
-   - `npm test` pasa.
-   - `npm run coverage` mantiene la cobertura por encima del 80 %.
+   - `pnpm check` compila sin errores.
+   - `pnpm test` pasa.
+   - `pnpm coverage` mantiene la cobertura por encima del 80 %.
 4. Abre el pull request contra `main` y rellena la plantilla.
 
 ## Criterios de un cambio

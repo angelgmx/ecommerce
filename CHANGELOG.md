@@ -7,6 +7,12 @@ Cambios relevantes de cada versión. Formato basado en [Keep a Changelog](https:
 ### Añadido
 
 - Documentación técnica en `docs/`: arquitectura, hoja de ruta por fases y registro de decisiones (ADR).
+- API con NestJS en `apps/api`, que usa el núcleo como paquete.
+
+### Cambiado
+
+- El repositorio pasa a ser un monorepo con pnpm workspaces ([ADR-0008](docs/adr/0008-monorepo-con-pnpm-workspaces.md)): el núcleo se mueve a `packages/nucleo` como `@openecommerce/nucleo` y se compila a `dist/`.
+- npm se sustituye por pnpm en los scripts y la documentación.
 
 ## [0.1.0] - 2026-11-17
 
