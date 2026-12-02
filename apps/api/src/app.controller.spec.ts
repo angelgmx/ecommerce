@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
+
 describe('AppController', () => {
   let appController: AppController;
 
@@ -15,8 +16,8 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+    it('devuelve el subtotal del carrito de prueba"', () => {
+      expect(appController.getSubtotal()).toEqual({subtotal: 5480});
     });
   });
 });
