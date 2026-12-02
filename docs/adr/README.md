@@ -26,7 +26,7 @@ Los ficheros viven en esta carpeta numerados por orden cronológico; el registro
 | --- | --- | --- |
 | [0004](0004-nestjs-para-la-api.md) | NestJS para la API | ✅ aceptada |
 | [0007](0007-validacion-con-zod-en-la-api.md) | Validación con Zod también en la API | ✅ aceptada |
-| [0008](0008-monorepo-con-npm-workspaces.md) | Monorepo con npm workspaces | 📝 propuesta |
+| [0008](0008-monorepo-con-pnpm-workspaces.md) | Monorepo con pnpm workspaces | ✅ aceptada |
 | — | Dónde vive el carrito entre peticiones | ⏳ pendiente |
 
 ### Fase 3 · Persistencia
