@@ -6,7 +6,7 @@
 
 ## Objetivo
 
-Implementar la lógica de la tienda (catálogo, carrito, descuentos y pedido) en TypeScript puro, sin framework ni base de datos, para que las reglas de negocio se puedan probar de forma aislada y reutilizar desde cualquier capa.
+> Implementar la lógica de la tienda (catálogo, carrito, descuentos y pedido) en TypeScript puro, sin framework ni base de datos, para que las reglas de negocio se puedan probar de forma aislada y reutilizar desde cualquier capa.
 
 ## Resultado
 
@@ -60,3 +60,7 @@ Implementar la lógica de la tienda (catálogo, carrito, descuentos y pedido) en
 - El stock no se descuenta al hacer checkout: requiere transacciones ([fase 5](fase-5-pedidos.md)).
 - Los cupones no tienen caducidad ni límite de usos: se añadirán cuando se gestionen desde la base de datos.
 - SKU como referencia de negocio del producto ([ADR-0006](../adr/0006-el-producto-sale-del-esquema-de-zod.md)).
+
+---
+
+[← Fase 0 · Bases](fase-0-bases.md) · [Hoja de ruta](README.md) · [Fase 2 · API REST →](fase-2-api.md)

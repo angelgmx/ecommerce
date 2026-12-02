@@ -6,7 +6,7 @@
 
 ## Objetivo
 
-Publicar el repositorio con lo necesario para que cualquiera entienda qué es el proyecto, pueda usarlo legalmente y siga las mismas convenciones.
+> Publicar el repositorio con lo necesario para que cualquiera entienda qué es el proyecto, pueda usarlo legalmente y siga las mismas convenciones.
 
 ## Entregables
 
@@ -14,3 +14,7 @@ Publicar el repositorio con lo necesario para que cualquiera entienda qué es el
 - [x] Licencia MIT.
 - [x] Convención de commits: [Conventional Commits](https://www.conventionalcommits.org/es/).
 - [x] Proyecto Node con TypeScript en modo estricto.
+
+---
+
+[Hoja de ruta](README.md) · [Fase 1 · Núcleo del dominio →](fase-1-nucleo.md)
