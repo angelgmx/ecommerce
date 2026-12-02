@@ -7,7 +7,7 @@
 
 ## Objetivo
 
-Exponer el núcleo por HTTP con NestJS, de modo que un cliente pueda gestionar el catálogo y comprar con un carrito, sin que el núcleo pase a depender del framework.
+> Exponer el núcleo por HTTP con NestJS, de modo que un cliente pueda gestionar el catálogo y comprar con un carrito, sin que el núcleo pase a depender del framework.
 
 ## Alcance
 
@@ -162,3 +162,7 @@ Comprobado con las versiones de diciembre de 2026 (Node 26, pnpm 12, NestJS 12, 
 | Núcleo | La API usa el núcleo **compilado** (`dist/`), no su código fuente: el `tsconfig` de Nest no admite los imports con `.ts` del núcleo. Hay que compilarlo antes de usar la API; los scripts de la raíz ya lo hacen. Ver [`monorepo.md`](../arquitectura/monorepo.md). |
 | TypeScript | La API usa TypeScript 6 y el núcleo TypeScript 7: el CLI de Nest necesita la API del compilador, que TypeScript 7.0 no incluye. Se igualarán con TypeScript 7.1. |
 | Tests e2e | `Test.createTestingModule` no ejecuta `main.ts`: los pipes y filtros globales se registran también en el test. |
+
+---
+
+[← Fase 1 · Núcleo del dominio](fase-1-nucleo.md) · [Hoja de ruta](README.md) · [Fase 3 · Persistencia →](fase-3-persistencia.md)

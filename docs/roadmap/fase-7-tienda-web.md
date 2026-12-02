@@ -6,18 +6,33 @@
 
 ## Objetivo
 
-La tienda que usa el cliente y el panel de administración, consumiendo la API.
+> La tienda que usa el cliente y el panel de administración, consumiendo la API.
 
 ## Entregables
 
-- [ ] Aplicación Next.js en `apps/web` dentro del monorepo.
+> [!NOTE]
+> El plan de trabajo, con sus tareas y criterios, se detalla al empezar la fase.
+
+### Tienda
+
+- [ ] Aplicación Next.js en `apps/web`, dentro del monorepo.
 - [ ] Catálogo, ficha de producto, carrito y pago.
 - [ ] Sesión de usuario.
-- [ ] Panel de administración del catálogo y los pedidos.
+
+### Administración
+
+- [ ] Panel de gestión del catálogo y de los pedidos.
+
+### Interfaz
+
 - [ ] Componentes con shadcn/ui, accesibles y adaptados a móvil.
 
 ## Criterios de aceptación
 
-- El flujo de compra completo funciona contra la API real.
-- Las páginas del catálogo se renderizan en el servidor.
-- Puntuación de accesibilidad de Lighthouse de 90 o más.
+- [ ] El flujo de compra completo funciona contra la API real.
+- [ ] Las páginas del catálogo se renderizan en el servidor.
+- [ ] Puntuación de accesibilidad de Lighthouse de 90 o más.
+
+---
+
+[← Fase 6 · Pagos y colas](fase-6-pagos-y-colas.md) · [Hoja de ruta](README.md) · [Fase 8 · Calidad y entrega →](fase-8-calidad-y-entrega.md)
