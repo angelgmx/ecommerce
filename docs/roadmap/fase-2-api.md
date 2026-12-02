@@ -3,7 +3,7 @@
 - **Estado:** siguiente
 - **Fechas:** 24 nov – 4 dic 2026
 - **Versión al cerrar:** `v0.2.0`
-- **Decisiones:** [ADR-0004 NestJS](../adr/0004-nestjs-para-la-api.md) · [ADR-0007 Zod en la API](../adr/0007-validacion-con-zod-en-la-api.md) · [ADR-0008 Monorepo](../adr/0008-monorepo-con-npm-workspaces.md) (propuesta)
+- **Decisiones:** [ADR-0004 NestJS](../adr/0004-nestjs-para-la-api.md) · [ADR-0007 Zod en la API](../adr/0007-validacion-con-zod-en-la-api.md) · [ADR-0008 Monorepo](../adr/0008-monorepo-con-pnpm-workspaces.md)
 
 ## Objetivo
 
@@ -74,7 +74,7 @@ Diseñar la API antes de implementarla.
 
 ### 2.2 · Monorepo
 
-Separar el núcleo y la API en paquetes ([ADR-0008](../adr/0008-monorepo-con-npm-workspaces.md)).
+Separar el núcleo y la API en paquetes ([ADR-0008](../adr/0008-monorepo-con-pnpm-workspaces.md)).
 
 **Entregable:** el núcleo en `packages/nucleo` como `@openecommerce/nucleo`, un proyecto NestJS vacío en `apps/api` como `@openecommerce/api`, y scripts en la raíz que ejecutan `check` y `test` en todos los paquetes.
 
