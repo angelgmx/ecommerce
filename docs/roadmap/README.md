@@ -6,7 +6,7 @@ El proyecto avanza por fases. Cada una cierra con un entregable funcional, proba
 | --- | --- | --- | --- |
 | [0 · Bases](fase-0-bases.md) | Repositorio público con licencia y convenciones | ✅ completada | 29 oct – 4 nov 2026 |
 | [1 · Núcleo del dominio](fase-1-nucleo.md) | Lógica de la tienda en TypeScript puro, con tests | ✅ completada | 5 – 17 nov 2026 |
-| [2 · API REST](fase-2-api.md) | API de productos y carrito con NestJS | 🔜 siguiente | 24 nov – 4 dic 2026 |
+| [2 · API REST](fase-2-api.md) | API de productos y carrito con NestJS | 🚧 en curso | 24 nov – 4 dic 2026 |
 | [3 · Persistencia](fase-3-persistencia.md) | PostgreSQL con Prisma y migraciones | pendiente | 7 – 21 dic 2026 |
 | [4 · Usuarios y seguridad](fase-4-usuarios-y-seguridad.md) | Registro, login con JWT, roles y revisión OWASP | pendiente | 22 dic 2026 – 5 ene 2027 |
 | [5 · Pedidos](fase-5-pedidos.md) | Pedidos transaccionales sin sobreventa | pendiente | 7 – 18 ene 2027 |
