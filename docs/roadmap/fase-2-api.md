@@ -1,6 +1,6 @@
 # Fase 2 · API REST
 
-- **Estado:** siguiente
+- **Estado:** en curso
 - **Fechas:** 24 nov – 4 dic 2026
 - **Versión al cerrar:** `v0.2.0`
 - **Decisiones:** [ADR-0004 NestJS](../adr/0004-nestjs-para-la-api.md) · [ADR-0007 Zod en la API](../adr/0007-validacion-con-zod-en-la-api.md) · [ADR-0008 Monorepo](../adr/0008-monorepo-con-pnpm-workspaces.md)
@@ -60,99 +60,105 @@ Exponer el núcleo por HTTP con NestJS, de modo que un cliente pueda gestionar e
 
 Cada tarea se desarrolla en su propia rama y entra en `main` mediante pull request.
 
+| Tarea | Entregable | Estado |
+| --- | --- | --- |
+| [2.1](#21--contrato-de-la-api) | Contrato de la API | ✅ [#1](https://github.com/angelgmx/ecommerce/pull/1) |
+| [2.2](#22--monorepo) | Monorepo con pnpm | ✅ [#2](https://github.com/angelgmx/ecommerce/pull/2) |
+| [2.3](#23--catálogo-lectura) | Catálogo: lectura | ⬜ |
+| [2.4](#24--catálogo-escritura) | Catálogo: escritura | ⬜ |
+| [2.5](#25--errores-coherentes) | Errores coherentes | ⬜ |
+| [2.6](#26--carrito) | Carrito | ⬜ |
+| [2.7](#27--configuración-y-documentación) | Configuración y OpenAPI | ⬜ |
+| [2.8](#28--tests-e2e) | Tests e2e | ⬜ |
+| [2.9](#29--cierre) | Cierre y `v0.2.0` | ⬜ |
+
 ### 2.1 · Contrato de la API
 
-Diseñar la API antes de implementarla.
+> Diseñar la API antes de implementarla.
 
-**Entregable:** `docs/arquitectura/api.md` con, para cada requisito: método, ruta, cuerpo de entrada, respuesta, códigos de estado y ejemplos. Incluye el formato común de error y la tabla que relaciona cada error del dominio con su código HTTP.
+**Entregable:** [`docs/arquitectura/api.md`](../arquitectura/api.md) con, para cada requisito, método, ruta, cuerpo de entrada, respuesta, códigos de estado y ejemplos. Incluye el formato común de error y la tabla que relaciona cada error del dominio con su código HTTP.
 
-**Criterios de aceptación:**
-- Cubre RF-01 a RF-11.
-- Los recursos se nombran como sustantivos en plural y en el idioma del dominio.
-- Cada operación indica todos sus posibles códigos de estado.
-- `ErrorCarrito`, `CuponNoValido`, `ProductoNoEncontrado` y los errores de validación tienen un código asignado y justificado.
+- [x] Cubre RF-01 a RF-11.
+- [x] Los recursos se nombran como sustantivos en plural y en el idioma del dominio.
+- [x] Cada operación indica todos sus posibles códigos de estado.
+- [x] `ErrorCarrito`, `CuponNoValido`, `ProductoNoEncontrado` y los errores de validación tienen un código asignado y justificado.
 
 ### 2.2 · Monorepo
 
-Separar el núcleo y la API en paquetes ([ADR-0008](../adr/0008-monorepo-con-pnpm-workspaces.md)).
+> Separar el núcleo y la API en paquetes ([ADR-0008](../adr/0008-monorepo-con-pnpm-workspaces.md)).
 
-**Entregable:** el núcleo en `packages/nucleo` como `@openecommerce/nucleo`, un proyecto NestJS vacío en `apps/api` como `@openecommerce/api`, y scripts en la raíz que ejecutan `check` y `test` en todos los paquetes.
+**Entregable:** el núcleo en `packages/nucleo` como `@openecommerce/nucleo`, un proyecto NestJS en `apps/api` como `@openecommerce/api`, y scripts en la raíz que ejecutan `check` y `test` en todos los paquetes. Documentado en [`monorepo.md`](../arquitectura/monorepo.md).
 
-**Criterios de aceptación:**
-- El historial de los ficheros del núcleo se conserva (`git mv`).
-- `pnpm test` en la raíz ejecuta los tests del núcleo y de la API.
-- La API importa el núcleo por nombre de paquete y arranca con `pnpm --filter @openecommerce/api start:dev`.
-- El ADR-0008 pasa a `aceptada`.
+- [x] El historial de los ficheros del núcleo se conserva (`git mv`).
+- [x] `pnpm test` en la raíz ejecuta los tests del núcleo y de la API.
+- [x] La API importa el núcleo por nombre de paquete y arranca con `pnpm --filter @openecommerce/api start:dev`.
+- [x] El ADR-0008 pasa a `aceptada`.
 
 ### 2.3 · Catálogo: lectura
 
-**Entregable:** módulo `productos` con controlador y servicio que implementan RF-01 y RF-02 sobre el repositorio en memoria del núcleo, registrado como proveedor e inyectado en el servicio.
+**Entregable:** módulo `productos` con controlador y servicio que implementan RF-01 y RF-02 sobre el repositorio en memoria del núcleo, registrado como proveedor e inyectado en el servicio. Sustituye el endpoint de prueba `GET /`.
 
-**Criterios de aceptación:**
-- El servicio recibe el repositorio por inyección de dependencias, no lo crea.
-- El controlador no contiene lógica: traduce la petición y delega.
-- Los parámetros de ruta y de *query* se validan (un id no numérico no llega al servicio).
+- [ ] El servicio recibe el repositorio por inyección de dependencias, no lo crea.
+- [ ] El controlador no contiene lógica: traduce la petición y delega.
+- [ ] Los parámetros de ruta y de *query* se validan: un id no numérico no llega al servicio.
 
 ### 2.4 · Catálogo: escritura
 
 **Entregable:** RF-03, RF-04 y RF-05.
 
-**Criterios de aceptación:**
-- La validación usa los esquemas del núcleo; el esquema de edición se deriva del de creación.
-- Un cuerpo inválido devuelve todos los fallos con el campo prefijado.
-- Los campos desconocidos no llegan a guardarse.
-- Los identificadores nuevos no se repiten aunque se hayan retirado productos.
+- [ ] La validación usa los esquemas del núcleo; el esquema de edición se deriva del de creación.
+- [ ] Un cuerpo inválido devuelve todos los fallos, cada uno con el nombre de su campo.
+- [ ] Los campos desconocidos no llegan a guardarse.
+- [ ] Los identificadores nuevos no se repiten aunque se hayan retirado productos.
 
 ### 2.5 · Errores coherentes
 
 **Entregable:** un filtro de excepciones global que traduce los errores del dominio según la tabla de 2.1 y aplica el formato común.
 
-**Criterios de aceptación:**
-- Ningún servicio ni controlador construye respuestas de error a mano.
-- Un error no previsto devuelve `500` con el formato común y sin detalles internos, y queda registrado en el log.
+- [ ] Ningún servicio ni controlador construye respuestas de error a mano.
+- [ ] Un error no previsto devuelve 500 con el formato común, sin detalles internos, y queda registrado en el log.
 
 ### 2.6 · Carrito
 
 **Entregable:** módulo `carritos` con RF-06 a RF-11, que usa el módulo `productos` para consultar el catálogo, y un ADR sobre dónde vive el carrito entre peticiones.
 
-**Criterios de aceptación:**
-- Las reglas de stock, cantidad y cupones las aplica el núcleo (`carrito-seguro.ts`, `descuentos.ts`); el servicio solo orquesta.
-- `productos` exporta lo que `carritos` necesita, y nada más.
-- ADR-0010 escrito y aceptado.
+- [ ] Las reglas de stock, cantidad y cupones las aplica el núcleo (`carrito-seguro.ts`, `descuentos.ts`); el servicio solo orquesta.
+- [ ] `productos` exporta lo que `carritos` necesita, y nada más.
+- [ ] ADR-0010 escrito y aceptado.
 
 ### 2.7 · Configuración y documentación
 
 **Entregable:** configuración con `@nestjs/config`, `.env.example` y documentación OpenAPI servida en `/docs`.
 
-**Criterios de aceptación:**
-- La aplicación falla al arrancar si falta una variable obligatoria o tiene un valor inválido.
-- `.env` está en `.gitignore`.
-- Todas las operaciones aparecen en `/docs` con sus esquemas de entrada, generados a partir de Zod.
+- [ ] La aplicación falla al arrancar si falta una variable obligatoria o tiene un valor inválido.
+- [ ] `.env` está en `.gitignore`.
+- [ ] Todas las operaciones aparecen en `/docs` con sus esquemas de entrada, generados a partir de Zod.
 
 ### 2.8 · Tests e2e
 
-**Entregable:** tests e2e con Vitest y Supertest para cada requisito funcional y un test del flujo completo: crear un producto, crear un carrito, añadir el producto, aplicar un cupón y comprobar el total.
+**Entregable:** tests e2e con Vitest y Supertest para cada requisito funcional, y un test del flujo completo: crear un producto, crear un carrito, añadir el producto, aplicar un cupón y comprobar el total.
 
-**Criterios de aceptación:**
-- Cada test arranca una aplicación limpia: ningún test depende de los datos de otro.
-- La configuración de los tests registra los mismos pipes y filtros que `main.ts`.
-- Se cubren los errores de cada operación, no solo el caso correcto.
+- [ ] Cada test arranca una aplicación limpia: ningún test depende de los datos de otro.
+- [ ] La configuración de los tests registra los mismos pipes y filtros que `main.ts`.
+- [ ] Se cubren los errores de cada operación, no solo el caso correcto.
 
 ### 2.9 · Cierre
 
 **Entregable:** versión `v0.2.0`.
 
-**Criterios de aceptación:**
-- Definición de terminado de la [hoja de ruta](README.md) cumplida.
-- README con la sección «Empezar» actualizada al monorepo y a la API.
-- Entrada `0.2.0` en el CHANGELOG y etiqueta `v0.2.0` en git.
+- [ ] [Definición de terminado](README.md#definición-de-terminado) cumplida.
+- [ ] README actualizado con el estado de la API.
+- [ ] Entrada `0.2.0` en el [CHANGELOG](../../CHANGELOG.md) y etiqueta `v0.2.0` en git.
 
 ## Notas técnicas
 
-Comprobado con las versiones de noviembre de 2026 (Node 26, NestJS 12, Zod 4.6, Vitest):
+Comprobado con las versiones de diciembre de 2026 (Node 26, pnpm 12, NestJS 12, Zod 4.6, Vitest 5):
 
-- NestJS 12 genera proyectos **solo ESM** con Vitest: las importaciones relativas de la API terminan en `.js` y los mocks son `vi.fn()`.
-- `StandardSchemaValidationPipe` (incluido en `@nestjs/common`) valida con esquemas de Zod declarados en `@Body({ schema })`, `@Param('id', { schema })` y `@Query({ schema })`. Los parámetros de ruta llegan como texto: hace falta coerción.
-- `@nestjs/swagger` genera los esquemas OpenAPI a partir de Zod 4.2+ sin configuración adicional.
-- Node ejecuta los `.ts` del núcleo directamente cuando la API lo importa como paquete del workspace, así que el núcleo no necesita paso de compilación.
-- Los tests e2e crean la aplicación con `Test.createTestingModule`, que no ejecuta `main.ts`: pipes y filtros globales se registran también en el test.
+| Tema | Nota |
+| --- | --- |
+| Módulos | NestJS 12 genera proyectos solo ESM con Vitest: las importaciones relativas de la API terminan en `.js` y los mocks son `vi.fn()`. |
+| Validación | `StandardSchemaValidationPipe` (incluido en `@nestjs/common`) valida con esquemas de Zod declarados en `@Body({ schema })`, `@Param('id', { schema })` y `@Query({ schema })`. Los parámetros de ruta llegan como texto: hace falta coerción. |
+| OpenAPI | `@nestjs/swagger` genera los esquemas a partir de Zod 4.2+ sin configuración adicional. |
+| Núcleo | La API usa el núcleo **compilado** (`dist/`), no su código fuente: el `tsconfig` de Nest no admite los imports con `.ts` del núcleo. Hay que compilarlo antes de usar la API; los scripts de la raíz ya lo hacen. Ver [`monorepo.md`](../arquitectura/monorepo.md). |
+| TypeScript | La API usa TypeScript 6 y el núcleo TypeScript 7: el CLI de Nest necesita la API del compilador, que TypeScript 7.0 no incluye. Se igualarán con TypeScript 7.1. |
+| Tests e2e | `Test.createTestingModule` no ejecuta `main.ts`: los pipes y filtros globales se registran también en el test. |
