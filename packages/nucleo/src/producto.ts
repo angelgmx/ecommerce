@@ -84,12 +84,19 @@ export const EsquemaNuevoProducto = CamposProducto.omit({ id: true })
     .extend({ variantes: z.array(EsquemaNuevaVariante).min(1).max(100) })
     .superRefine(validarVariantes);
 
+/** Todo de solo lectura, también lo que va dentro: un producto no se modifica, se crea otro (ADR-0003). */
+type SoloLectura<T> = T extends (infer Elemento)[]
+    ? readonly SoloLectura<Elemento>[]
+    : T extends object
+      ? { readonly [Clave in keyof T]: SoloLectura<T[Clave]> }
+      : T;
+
 export type Categoria = z.infer<typeof EsquemaCategoria>;
-export type Opcion = z.infer<typeof EsquemaOpcion>;
-export type Variante = z.infer<typeof EsquemaVariante>;
-export type Producto = z.infer<typeof EsquemaProducto>;
-export type NuevoProducto = z.infer<typeof EsquemaNuevoProducto>;
-export type NuevaVariante = z.infer<typeof EsquemaNuevaVariante>;
+export type Opcion = SoloLectura<z.infer<typeof EsquemaOpcion>>;
+export type Variante = SoloLectura<z.infer<typeof EsquemaVariante>>;
+export type Producto = SoloLectura<z.infer<typeof EsquemaProducto>>;
+export type NuevoProducto = SoloLectura<z.infer<typeof EsquemaNuevoProducto>>;
+export type NuevaVariante = SoloLectura<z.infer<typeof EsquemaNuevaVariante>>;
 
 /** Los valores de la variante en el orden de las opciones del producto: «M / Negro». Vacío si no tiene opciones. */
 export function describirVariante(producto: Producto, variante: Variante): string {
