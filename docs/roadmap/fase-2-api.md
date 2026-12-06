@@ -42,6 +42,9 @@
 | **RF-09** | Cambiar la cantidad de una línea | Sustituye, no suma. Con 0 se quita la línea. Mismas reglas de stock. |
 | **RF-10** | Quitar una línea | Quitar un producto que no está no es un error. |
 | **RF-11** | Total con cupón | Códigos sin distinguir mayúsculas ni espacios. Un cupón inexistente se rechaza; el total nunca es negativo. |
+| **RF-12** | Consultar el inventario de un producto | Cantidad, reservada y disponible. Si el producto no existe, se indica claramente. |
+| **RF-13** | Registrar un movimiento de inventario | Reposición, devolución, merma o recuento. La cantidad nunca queda negativa. Queda en el historial. |
+| **RF-14** | Listar los movimientos de un producto | Del más reciente al más antiguo. |
 
 ## Requisitos no funcionales
 
@@ -78,7 +81,7 @@ Cada tarea se desarrolla en su propia rama y entra en `main` mediante pull reque
 
 **Entregable:** [`docs/arquitectura/api.md`](../arquitectura/api.md) con, para cada requisito, método, ruta, cuerpo de entrada, respuesta, códigos de estado y ejemplos. Incluye el formato común de error y la tabla que relaciona cada error del dominio con su código HTTP.
 
-- [x] Cubre RF-01 a RF-11.
+- [x] Cubre RF-01 a RF-11 (RF-12 a RF-14, del inventario, añadidos con el [ADR-0011](../adr/0011-inventario.md)).
 - [x] Los recursos se nombran como sustantivos en plural y en el idioma del dominio.
 - [x] Cada operación indica todos sus posibles códigos de estado.
 - [x] `ErrorCarrito`, `CuponNoValido`, `ProductoNoEncontrado` y los errores de validación tienen un código asignado y justificado.
@@ -124,7 +127,7 @@ Cada tarea se desarrolla en su propia rama y entra en `main` mediante pull reque
 
 - [ ] Las reglas de stock, cantidad y cupones las aplica el núcleo (`carrito-seguro.ts`, `descuentos.ts`); el servicio solo orquesta.
 - [ ] `productos` exporta lo que `carritos` necesita, y nada más.
-- [ ] ADR-0010 escrito y aceptado.
+- [ ] ADR-0013 escrito y aceptado.
 
 ### 2.7 · Configuración y documentación
 
