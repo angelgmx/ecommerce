@@ -7,3 +7,4 @@ export * from "./carrito.ts";
 export * from "./carrito-seguro.ts";
 export * from "./descuentos.ts";
 export * from "./pedido.ts";
+export * from "./inventario.ts";
