@@ -3,7 +3,7 @@
  * Las funciones reciben el catálogo por parámetro y nunca lo modifican.
  */
 
-import { ProductoNoEncontrado, type Categoria, type NuevoProducto, type Producto } from "./producto.ts";
+import { ProductoNoEncontrado, type Categoria, type NuevoProducto, type Producto, type Variante } from "./producto.ts";
 import type { Repositorio } from "./repositorio.ts";
 
 export const catalogo: Producto[] = [
@@ -62,6 +62,17 @@ export function precioDesde(producto: Producto): number {
 /** Devuelve el producto con ese id, o `undefined` si no existe. */
 export function buscarPorId(catalogo: Producto[], id: number): Producto | undefined {
     return catalogo.find(p => p.id === id);
+}
+
+/** Devuelve la variante con ese id junto a su producto, o `undefined` si no existe. */
+export function buscarVariante(catalogo: Producto[], varianteId: number): { producto: Producto; variante: Variante } | undefined {
+    for (const producto of catalogo) {
+        const variante = producto.variantes.find(v => v.id === varianteId);
+        if (variante !== undefined) {
+            return { producto, variante };
+        }
+    }
+    return undefined;
 }
 
 /** Devuelve los productos de una categoría; lista vacía si no hay ninguno. */

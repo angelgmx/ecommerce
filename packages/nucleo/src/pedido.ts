@@ -2,27 +2,30 @@
  * Pedido: convierte el carrito en un registro de la compra y lo hace avanzar por sus estados.
  *
  * El carrito está vivo (guarda solo ids y siempre usa el precio actual del catálogo).
- * El pedido es una foto: copia nombre y precio en el momento de comprar y ya no cambia.
+ * El pedido es una foto: copia nombre, SKU y precio en el momento de comprar y ya no cambia.
  * Todos los importes van en céntimos enteros.
  */
 
-import type { Producto } from "./producto.ts";
+import { describirVariante, type Producto } from "./producto.ts";
 import type { Carrito } from "./carrito.ts";
-import { anadir } from "./carrito.ts";
-import { buscarPorId, catalogo } from "./catalogo.ts";
-import { ErrorCarrito } from "./carrito-seguro.ts";
+import { buscarVariante } from "./catalogo.ts";
+import { ErrorCarrito, exigirDisponible } from "./carrito-seguro.ts";
 import { subtotal } from "./descuentos.ts";
+import type { Inventario } from "./inventario.ts";
 
 /** Ciclo de vida de un pedido. Solo avanza: pendiente → pagado → enviado. */
 export type EstadoPedido = "pendiente" | "pagado" | "enviado";
 
 /**
- * Una fila del pedido. Copia nombre y precio del producto al comprar, para que el pedido
- * siga siendo correcto aunque el producto cambie de precio o se borre del catálogo.
+ * Una fila del pedido. Copia los datos de la variante al comprar, para que el pedido
+ * siga siendo correcto aunque cambie de precio o se borre del catálogo.
  */
 export type LineaPedido = {
-    readonly productoId: number;
+    readonly varianteId: number;
     readonly nombre: string;
+    /** Los valores elegidos, como «M / Negro». Vacío si el producto no tiene opciones. */
+    readonly variante: string;
+    readonly sku: string;
     readonly precioUnitario: number;
     readonly cantidad: number;
 };
@@ -49,37 +52,31 @@ export class ErrorPedido extends Error {
 
 /**
  * Convierte el carrito en un pedido pendiente.
- * Primero comprueba todo y después construye: si algo falla, no se crea nada a medias.
- * No descuenta stock; eso llegará con la base de datos y las transacciones.
- * Lanza ErrorCarrito si el carrito está vacío, un producto no existe o falta stock.
+ * Si algo falla, lanza antes de devolver nada: no se crea ningún pedido a medias.
+ * No descuenta stock; las reservas llegarán en la fase 5.
+ * Lanza ErrorCarrito si el carrito está vacío, una variante no existe o falta stock.
  */
-export function checkout(catalogo: Producto[], carrito: Carrito): Pedido {
+export function checkout(catalogo: Producto[], inventario: Inventario, carrito: Carrito): Pedido {
     if (carrito.length === 0) {
         throw new ErrorCarrito("El carrito está vacío");
     }
 
-    // A diferencia de subtotal, aquí un producto inexistente no se ignora:
+    // A diferencia de subtotal, aquí una variante inexistente no se ignora:
     // no se puede cobrar algo que ya no se vende.
-    for (const linea of carrito) {
-        const producto = buscarPorId(catalogo, linea.productoId);
-        if (producto === undefined) {
-            throw new ErrorCarrito(`El producto ${linea.productoId} no existe`);
-        }
-        if (linea.cantidad > producto.stock) {
-            throw new ErrorCarrito(`No hay stock suficiente de "${producto.nombre}": pides ${linea.cantidad}, quedan ${producto.stock}`);
-        }
-    }
-
-    // cada línea del carrito pasa a ser una línea con nombre y precio copiados.
     const lineas = carrito.map((linea): LineaPedido => {
-        const producto = buscarPorId(catalogo, linea.productoId);
-        if (producto === undefined) {
-            throw new ErrorCarrito(`El producto ${linea.productoId} no existe`);
+        const encontrada = buscarVariante(catalogo, linea.varianteId);
+        if (encontrada === undefined) {
+            throw new ErrorCarrito(`La variante ${linea.varianteId} no existe`);
         }
+        const { producto, variante } = encontrada;
+        exigirDisponible(inventario, variante.id, producto.nombre, linea.cantidad);
+
         return {
-            productoId: linea.productoId,
+            varianteId: variante.id,
             nombre: producto.nombre,
-            precioUnitario: producto.precio,
+            variante: describirVariante(producto, variante),
+            sku: variante.sku,
+            precioUnitario: variante.precio,
             cantidad: linea.cantidad,
         };
     });

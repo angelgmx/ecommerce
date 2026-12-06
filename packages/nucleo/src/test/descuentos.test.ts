@@ -1,18 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { subtotal, totalConCupon, CuponNoValido } from "./descuentos.ts";
-import type { Carrito } from "./carrito.ts";
-import type { Producto } from "./producto.ts";
+import { subtotal, totalConCupon, CuponNoValido } from "../descuentos.ts";
+import type { Carrito } from "../carrito.ts";
+import { productoSimple } from "./ayudas-de-prueba.ts";
 
-const productos: Producto[] = [
-    { id: 1, nombre: "Camiseta", precio: 1990, stock: 10, categoria: "camisetas" },
-    { id: 2, nombre: "Gorra", precio: 999, stock: 5, categoria: "gorras" },
+const productos = [
+    productoSimple(1, "Camiseta", "camisetas", 1990),
+    productoSimple(2, "Gorra", "gorras", 999),
 ];
 
 describe("subtotal", () => {
     it("suma precio por cantidad de cada línea", () => {
         const carrito: Carrito = [
-            { productoId: 1, cantidad: 2 },
-            { productoId: 2, cantidad: 1 },
+            { varianteId: 1, cantidad: 2 },
+            { varianteId: 2, cantidad: 1 },
         ];
 
         expect(subtotal(productos, carrito)).toBe(4979);
@@ -22,10 +22,10 @@ describe("subtotal", () => {
         expect(subtotal(productos, [])).toBe(0);
     });
 
-    it("ignora un producto que ya no está en el catálogo", () => {
+    it("ignora una variante que ya no está en el catálogo", () => {
         const carrito: Carrito = [
-            { productoId: 1, cantidad: 1 },
-            { productoId: 99, cantidad: 3 },
+            { varianteId: 1, cantidad: 1 },
+            { varianteId: 99, cantidad: 3 },
         ];
 
         expect(subtotal(productos, carrito)).toBe(1990);
@@ -33,14 +33,14 @@ describe("subtotal", () => {
 });
 
 describe("totalConCupon", () => {
-    const dosCamisetas: Carrito = [{ productoId: 1, cantidad: 2 }];
+    const dosCamisetas: Carrito = [{ varianteId: 1, cantidad: 2 }];
 
     it("aplica un cupón de porcentaje", () => {
         expect(totalConCupon(productos, dosCamisetas, "VERANO20")).toBe(3184);
     });
 
     it("redondea el descuento al céntimo", () => {
-        const unaGorra: Carrito = [{ productoId: 2, cantidad: 1 }];
+        const unaGorra: Carrito = [{ varianteId: 2, cantidad: 1 }];
 
         expect(totalConCupon(productos, unaGorra, "VERANO20")).toBe(799);
     });

@@ -1,5 +1,5 @@
 /**
- * Inventario: las existencias de cada producto y el historial de movimientos que las explica (ADR-0011).
+ * Inventario: las existencias de cada variante y el historial de movimientos que las explica (ADR-0011).
  * La cantidad solo cambia con un movimiento, y los movimientos no se editan ni se borran.
  * No conoce el catálogo ni el carrito: los flujos lo combinan con ellos.
  */
@@ -35,7 +35,7 @@ export type NuevoMovimiento = z.infer<typeof EsquemaNuevoMovimiento>;
 type EntradaMovimiento = Omit<NuevoMovimiento, "motivo"> & { motivo: Motivo };
 
 export type Existencias = {
-    readonly productoId: number;
+    readonly varianteId: number;
     readonly cantidad: number;
     /** Unidades apartadas para pedidos sin pagar. Vale 0 hasta la fase 5. */
     readonly reservada: number;
@@ -43,7 +43,7 @@ export type Existencias = {
 
 export type Movimiento = {
     readonly id: number;
-    readonly productoId: number;
+    readonly varianteId: number;
     readonly motivo: Motivo;
     readonly variacion: number;
     readonly cantidadResultante: number;
@@ -53,22 +53,22 @@ export type Movimiento = {
 };
 
 export class StockInsuficiente extends Error {
-    readonly productoId: number;
+    readonly varianteId: number;
 
-    constructor(productoId: number, mensaje: string) {
+    constructor(varianteId: number, mensaje: string) {
         super(mensaje);
         this.name = "StockInsuficiente";
-        this.productoId = productoId;
+        this.varianteId = varianteId;
     }
 }
 
 export class ExistenciasNoEncontradas extends Error {
-    readonly productoId: number;
+    readonly varianteId: number;
 
-    constructor(productoId: number) {
-        super(`El producto ${productoId} no tiene existencias`);
+    constructor(varianteId: number) {
+        super(`La variante ${varianteId} no tiene existencias`);
         this.name = "ExistenciasNoEncontradas";
-        this.productoId = productoId;
+        this.varianteId = varianteId;
     }
 }
 
@@ -99,8 +99,8 @@ export function aplicar(existencias: Existencias, motivo: Motivo, cantidad: numb
 
     if (nuevaCantidad < existencias.reservada) {
         throw new StockInsuficiente(
-            existencias.productoId,
-            `El producto ${existencias.productoId} tiene ${disponible(existencias)} unidades disponibles`,
+            existencias.varianteId,
+            `La variante ${existencias.varianteId} tiene ${disponible(existencias)} unidades disponibles`,
         );
     }
 
@@ -109,17 +109,17 @@ export function aplicar(existencias: Existencias, motivo: Motivo, cantidad: numb
 
 /** Puerto del inventario: la versión en memoria y la de base de datos cumplen el mismo contrato. */
 export interface Inventario {
-    existencias(productoId: number): Existencias | undefined;
+    existencias(varianteId: number): Existencias | undefined;
     /** Del más reciente al más antiguo. */
-    movimientos(productoId: number): readonly Movimiento[];
-    /** Crea las existencias de un producto nuevo con un movimiento `alta`. */
-    darDeAlta(productoId: number, cantidad: number): Movimiento;
-    /** Si la referencia ya se registró para ese producto, devuelve el movimiento original sin aplicarlo otra vez. */
-    registrar(productoId: number, entrada: NuevoMovimiento): Movimiento;
+    movimientos(varianteId: number): readonly Movimiento[];
+    /** Crea las existencias de una variante nueva con un movimiento `alta`. */
+    darDeAlta(varianteId: number, cantidad: number): Movimiento;
+    /** Si la referencia ya se registró para esa variante, devuelve el movimiento original sin aplicarlo otra vez. */
+    registrar(varianteId: number, entrada: NuevoMovimiento): Movimiento;
     /** Comprueba que hay unidades disponibles para vender. */
-    hayDisponible(productoId: number, cantidad: number): boolean;
-    /** Borra las existencias y el historial de un producto retirado. */
-    retirar(productoId: number): void;
+    hayDisponible(varianteId: number, cantidad: number): boolean;
+    /** Borra las existencias y el historial de una variante retirada. */
+    retirar(varianteId: number): void;
 }
 
 /** Inventario mientras no hay base de datos. El reloj se inyecta para que los tests controlen la fecha. */
@@ -133,31 +133,31 @@ export class InventarioEnMemoria implements Inventario {
         this.reloj = reloj;
     }
 
-    existencias(productoId: number): Existencias | undefined {
-        return this.porProducto.get(productoId);
+    existencias(varianteId: number): Existencias | undefined {
+        return this.porProducto.get(varianteId);
     }
 
-    movimientos(productoId: number): readonly Movimiento[] {
-        return [...(this.historial.get(productoId) ?? [])].reverse();
+    movimientos(varianteId: number): readonly Movimiento[] {
+        return [...(this.historial.get(varianteId) ?? [])].reverse();
     }
 
-    darDeAlta(productoId: number, cantidad: number): Movimiento {
-        if (this.porProducto.has(productoId)) {
-            throw new Error(`El producto ${productoId} ya tiene existencias`);
+    darDeAlta(varianteId: number, cantidad: number): Movimiento {
+        if (this.porProducto.has(varianteId)) {
+            throw new Error(`La variante ${varianteId} ya tiene existencias`);
         }
-        const vacias: Existencias = { productoId, cantidad: 0, reservada: 0 };
+        const vacias: Existencias = { varianteId, cantidad: 0, reservada: 0 };
         return this.anotar(vacias, { motivo: "alta", cantidad });
     }
 
-    registrar(productoId: number, entrada: NuevoMovimiento): Movimiento {
-        const actuales = this.porProducto.get(productoId);
+    registrar(varianteId: number, entrada: NuevoMovimiento): Movimiento {
+        const actuales = this.porProducto.get(varianteId);
         if (!actuales) {
-            throw new ExistenciasNoEncontradas(productoId);
+            throw new ExistenciasNoEncontradas(varianteId);
         }
 
         if (entrada.referencia !== undefined) {
             const repetido = this.historial
-                .get(productoId)
+                .get(varianteId)
                 ?.find(m => m.referencia === entrada.referencia);
             if (repetido) {
                 return repetido;
@@ -167,21 +167,21 @@ export class InventarioEnMemoria implements Inventario {
         return this.anotar(actuales, entrada);
     }
 
-    hayDisponible(productoId: number, cantidad: number): boolean {
-        const actuales = this.porProducto.get(productoId);
+    hayDisponible(varianteId: number, cantidad: number): boolean {
+        const actuales = this.porProducto.get(varianteId);
         return actuales !== undefined && disponible(actuales) >= cantidad;
     }
 
-    retirar(productoId: number): void {
-        this.porProducto.delete(productoId);
-        this.historial.delete(productoId);
+    retirar(varianteId: number): void {
+        this.porProducto.delete(varianteId);
+        this.historial.delete(varianteId);
     }
 
     private anotar(actuales: Existencias, entrada: EntradaMovimiento): Movimiento {
         const nuevas = aplicar(actuales, entrada.motivo, entrada.cantidad);
         const movimiento: Movimiento = {
             id: this.siguienteId++,
-            productoId: actuales.productoId,
+            varianteId: actuales.varianteId,
             motivo: entrada.motivo,
             variacion: nuevas.cantidad - actuales.cantidad,
             cantidadResultante: nuevas.cantidad,
@@ -190,13 +190,13 @@ export class InventarioEnMemoria implements Inventario {
             fecha: this.reloj(),
         };
 
-        this.porProducto.set(actuales.productoId, nuevas);
+        this.porProducto.set(actuales.varianteId, nuevas);
         this.agregarAlHistorial(movimiento);
         return movimiento;
     }
 
     private agregarAlHistorial(movimiento: Movimiento): void {
-        const anteriores = this.historial.get(movimiento.productoId) ?? [];
-        this.historial.set(movimiento.productoId, [...anteriores, movimiento]);
+        const anteriores = this.historial.get(movimiento.varianteId) ?? [];
+        this.historial.set(movimiento.varianteId, [...anteriores, movimiento]);
     }
 }

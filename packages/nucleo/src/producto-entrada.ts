@@ -2,7 +2,7 @@
  * Entrada de productos: convierte un texto JSON que llega de fuera en un producto del que fiarse.
  *
  * Los tipos de TypeScript desaparecen al ejecutar, así que no frenan un JSON con basura.
- * Aquí se comprueba con el esquema de Zod de producto.ts, que existe también en ejecución (ADR-006).
+ * Aquí se comprueba con el esquema de Zod de producto.ts, que existe también en ejecución (ADR-0006).
  * No lanza: devuelve el producto o la lista de lo que falla, para que un dato malo no tumbe la app.
  */
 

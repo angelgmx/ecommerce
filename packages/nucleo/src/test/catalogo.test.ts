@@ -1,17 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { buscarPorId, editarProducto, filtrarPorCategoria, listarResumen, ordenarPorPrecio, precioDesde } from "./catalogo.ts";
-import { ProductoNoEncontrado, type Producto } from "./producto.ts";
-import { RepositorioEnMemoria } from "./repositorio.ts";
-
-/** Producto sin opciones, con una sola variante: lo justo para las consultas del catálogo. */
-function simple(id: number, nombre: string, categoria: Producto["categoria"], precio: number): Producto {
-    return { id, nombre, categoria, opciones: [], variantes: [{ id, sku: `SKU-${id}`, precio, opciones: {} }] };
-}
+import { buscarPorId, editarProducto, filtrarPorCategoria, listarResumen, ordenarPorPrecio, precioDesde } from "../catalogo.ts";
+import { ProductoNoEncontrado, type Producto } from "../producto.ts";
+import { RepositorioEnMemoria } from "../repositorio.ts";
+import { productoSimple } from "./ayudas-de-prueba.ts";
 
 const productos: Producto[] = [
-    simple(1, "Camiseta", "camisetas", 1990),
-    simple(2, "Sudadera", "sudaderas", 3990),
-    simple(3, "Camiseta básica", "camisetas", 1290),
+    productoSimple(1, "Camiseta", "camisetas", 1990),
+    productoSimple(2, "Sudadera", "sudaderas", 3990),
+    productoSimple(3, "Camiseta básica", "camisetas", 1290),
 ];
 
 describe("buscarPorId", () => {

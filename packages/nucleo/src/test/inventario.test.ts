@@ -8,10 +8,10 @@ import {
     StockInsuficiente,
     variacion,
     type Existencias,
-} from "./inventario.ts";
+} from "../inventario.ts";
 
 const FECHA = new Date("2026-12-02T18:30:00.000Z");
-const conStock = (cantidad: number, reservada = 0): Existencias => ({ productoId: 1, cantidad, reservada });
+const conStock = (cantidad: number, reservada = 0): Existencias => ({ varianteId: 1, cantidad, reservada });
 const nuevoInventario = () => new InventarioEnMemoria(() => FECHA);
 
 describe("variacion", () => {
@@ -86,18 +86,18 @@ describe("EsquemaNuevoMovimiento", () => {
 });
 
 describe("InventarioEnMemoria", () => {
-    it("da de alta un producto con su movimiento inicial", () => {
+    it("da de alta una variante con su movimiento inicial", () => {
         const inventario = nuevoInventario();
 
         const alta = inventario.darDeAlta(1, 5);
 
         expect(alta).toEqual({
-            id: 1, productoId: 1, motivo: "alta", variacion: 5, cantidadResultante: 5, fecha: FECHA,
+            id: 1, varianteId: 1, motivo: "alta", variacion: 5, cantidadResultante: 5, fecha: FECHA,
         });
-        expect(inventario.existencias(1)).toEqual({ productoId: 1, cantidad: 5, reservada: 0 });
+        expect(inventario.existencias(1)).toEqual({ varianteId: 1, cantidad: 5, reservada: 0 });
     });
 
-    it("no da de alta dos veces el mismo producto", () => {
+    it("no da de alta dos veces la misma variante", () => {
         const inventario = nuevoInventario();
         inventario.darDeAlta(1, 5);
 
@@ -143,7 +143,7 @@ describe("InventarioEnMemoria", () => {
         expect(inventario.movimientos(1)).toHaveLength(1);
     });
 
-    it("avisa si el producto no tiene existencias", () => {
+    it("avisa si la variante no tiene existencias", () => {
         expect(() => nuevoInventario().registrar(9, { motivo: "merma", cantidad: 1 })).toThrow(ExistenciasNoEncontradas);
     });
 
@@ -156,7 +156,7 @@ describe("InventarioEnMemoria", () => {
         expect(inventario.hayDisponible(9, 1)).toBe(false);
     });
 
-    it("al retirar un producto borra sus existencias y su historial", () => {
+    it("al retirar una variante borra sus existencias y su historial", () => {
         const inventario = nuevoInventario();
         inventario.darDeAlta(1, 3);
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { RepositorioEnMemoria } from "./repositorio.ts";
+import { RepositorioEnMemoria } from "../repositorio.ts";
 
 type Elemento = { id: number; nombre: string };
 

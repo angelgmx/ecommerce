@@ -91,6 +91,11 @@ export type Producto = z.infer<typeof EsquemaProducto>;
 export type NuevoProducto = z.infer<typeof EsquemaNuevoProducto>;
 export type NuevaVariante = z.infer<typeof EsquemaNuevaVariante>;
 
+/** Los valores de la variante en el orden de las opciones del producto: «M / Negro». Vacío si no tiene opciones. */
+export function describirVariante(producto: Producto, variante: Variante): string {
+    return producto.opciones.map(opcion => variante.opciones[opcion.nombre]).join(" / ");
+}
+
 export class ProductoNoEncontrado extends Error {
     constructor(mensaje: string) {
         super(mensaje);

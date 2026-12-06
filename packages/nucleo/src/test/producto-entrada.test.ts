@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { leerNuevoProducto } from "./producto-entrada.ts";
+import { leerNuevoProducto } from "../producto-entrada.ts";
 
-const gorra = { nombre: "Gorra", precio: 1500, stock: 3, categoria: "gorras" };
+const variante = { sku: "GOR-1", precio: 1500, opciones: {} };
+const gorra = { nombre: "Gorra", categoria: "gorras", opciones: [], variantes: [variante] };
 
 describe("leerNuevoProducto", () => {
     describe("acepta", () => {
@@ -9,12 +10,6 @@ describe("leerNuevoProducto", () => {
             const resultado = leerNuevoProducto(JSON.stringify(gorra));
 
             expect(resultado).toEqual({ valido: true, producto: gorra });
-        });
-
-        it("un producto con stock 0", () => {
-            const resultado = leerNuevoProducto(JSON.stringify({ ...gorra, stock: 0 }));
-
-            expect(resultado.valido).toBe(true);
         });
 
         it("un producto con campos de más, pero los quita", () => {
@@ -65,13 +60,8 @@ describe("leerNuevoProducto", () => {
         it.each([
             ["nombre vacío", { nombre: "" }, "nombre"],
             ["nombre que es un número", { nombre: 123 }, "nombre"],
-            ["precio 0", { precio: 0 }, "precio"],
-            ["precio negativo", { precio: -5 }, "precio"],
-            ["precio con decimales", { precio: 9.99 }, "precio"],
-            ["precio como texto", { precio: "100" }, "precio"],
-            ["stock negativo", { stock: -1 }, "stock"],
-            ["stock con decimales", { stock: 2.5 }, "stock"],
             ["categoría que no es de la tienda", { categoria: "juguetes" }, "categoria"],
+            ["sin variantes", { variantes: [] }, "variantes"],
         ])("%s", (_, cambio, campo) => {
             const resultado = leerNuevoProducto(JSON.stringify({ ...gorra, ...cambio }));
 
@@ -79,6 +69,23 @@ describe("leerNuevoProducto", () => {
             if (!resultado.valido) {
                 expect(resultado.errores).toHaveLength(1);
                 expect(resultado.errores[0]).toMatch(new RegExp(`^${campo}: `));
+            }
+        });
+
+        it.each([
+            ["precio 0", { precio: 0 }, "precio"],
+            ["precio negativo", { precio: -5 }, "precio"],
+            ["precio con decimales", { precio: 9.99 }, "precio"],
+            ["precio como texto", { precio: "100" }, "precio"],
+            ["SKU con espacios en medio", { sku: "GOR 1" }, "sku"],
+            ["SKU con dos guiones seguidos", { sku: "GOR--1" }, "sku"],
+        ])("variante con %s", (_, cambio, campo) => {
+            const resultado = leerNuevoProducto(JSON.stringify({ ...gorra, variantes: [{ ...variante, ...cambio }] }));
+
+            expect(resultado.valido).toBe(false);
+            if (!resultado.valido) {
+                expect(resultado.errores).toHaveLength(1);
+                expect(resultado.errores[0]).toMatch(new RegExp(`^variantes\\.0\\.${campo}: `));
             }
         });
     });
