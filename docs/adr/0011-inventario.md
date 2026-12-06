@@ -1,88 +1,66 @@
 # ADR-0011: Inventario
 
-- **Estado:** propuesta
+- **Estado:** aceptada
 - **Fecha:** 2026-12-02
 - **Fase:** 2
 
-> El stock sale del producto y pasa a un módulo `inventario` propio, con las existencias de cada producto y un historial de movimientos. Se separa ahora, antes de que haya base de datos y reservas.
+> El stock sale del producto y pasa a un módulo `inventario` propio, con las existencias y el historial de lo que ha pasado con ellas.
 
 ## Contexto
 
-Hoy el stock es un campo de `Producto`. Eso mezcla dos cosas que cambian por motivos distintos: qué se vende (nombre, precio, categoría) y cuántas unidades hay. Con el monolito modular ([ADR-0010](0010-monolito-modular.md)), comprobar el stock al añadir al carrito obligaría al carrito a conocer el catálogo.
+El stock era un campo más del producto. Eso tenía dos problemas:
 
-Además, un número suelto no explica nada. Si hay 3 unidades, no se sabe si llegaron 10 y se vendieron 7 o si alguien lo corrigió a mano.
+- Mezclaba dos cosas que cambian por motivos distintos: qué vendemos y cuántas unidades quedan.
+- Un número suelto no cuenta nada. Si hay 3 unidades, no sabes si llegaron 10 y se vendieron 7 o si alguien lo cambió a mano.
 
-Hacer las mejoras del núcleo más adelante exigiría migrar datos guardados
+Separarlo más tarde, con datos ya guardados y con las reservas encima, costaría mucho más que hacerlo ahora.
+
+## Opciones consideradas
+
+| Opción | A favor | En contra |
+| --- | --- | --- |
+| Dejar el stock en el producto hasta la fase 5 | Nada que hacer ahora | Habría que separarlo luego, con datos y reservas de por medio |
+| Módulo propio, solo con el número | Sencillo | Las devoluciones y mermas no dejan rastro |
+| **Módulo propio con historial de movimientos** | Se sabe siempre por qué hay lo que hay | Un módulo más que mantener |
 
 ## Decisión
 
-### Qué guarda
+Cada variante tiene sus **existencias** (desde el [ADR-0012](0012-variantes.md); antes eran por producto):
 
-**Existencias**, una por producto:
-
-| Campo        | Qué es                                                              |
-| ------------ | ------------------------------------------------------------------- |
-| `productoId` | El producto al que pertenecen                                       |
-| `cantidad`   | Unidades que hay en el almacén                                      |
-| `reservada`  | Unidades apartadas para pedidos sin pagar. Vale `0` hasta la fase 5 |
-| `disponible` | `cantidad − reservada`. Se calcula, no se guarda                    |
-
-**Movimientos**, el historial de cada cambio:
-
-| Campo                | Qué es                                                                        |
-| -------------------- | ----------------------------------------------------------------------------- |
-| `id`                 | Identificador del movimiento                                                  |
-| `productoId`         | El producto                                                                   |
-| `motivo`             | Por qué cambió la cantidad (tabla siguiente)                                  |
-| `variacion`          | Unidades que entran (positivo) o salen (negativo)                             |
-| `cantidadResultante` | La cantidad después del movimiento                                            |
-| `nota`               | Texto libre opcional: proveedor, incidencia…                                  |
-| `referencia`         | Identificador opcional en el sistema que lo envía: albarán, id del proveedor… |
-| `fecha`              | Cuándo se registró                                                            |
-
-| Motivo | Efecto | Origen |
-| --- | --- | --- |
-| `alta` | Fija la cantidad inicial | Al crear el producto |
-| `reposicion` | Suma unidades | Llega mercancía |
-| `devolucion` | Suma unidades | Un cliente devuelve un producto |
-| `merma` | Resta unidades | Rotura, pérdida o robo |
-| `recuento` | Fija la cantidad contada; la variación es la diferencia | Inventario físico o corrección |
-
-### Reglas
-
-1. La cantidad nunca baja de lo reservado (ni de 0): un movimiento que la dejaría por debajo se rechaza.
-2. La cantidad solo cambia mediante un movimiento. No hay forma de editarla sin dejar rastro.
-3. Los movimientos no se modifican ni se borran: un error se corrige con otro movimiento.
-4. Un `recuento` igual a la cantidad actual se registra con variación `0`: deja constancia de que se comprobó.
-5. Un movimiento con una `referencia` ya registrada para ese producto no se aplica otra vez: devuelve el original. Así una integración puede reintentar sin duplicar stock.
-6. Un solo almacén por tienda, como corresponde a una instalación por tienda ([ADR-0002](0002-un-inquilino-por-instalacion.md)).
-
-### Cómo se conecta
-
-`inventario` no conoce el catálogo ni el carrito; los flujos los combinan:
-
-- **Crear un producto:** crea el producto en `catalogo` y sus existencias con un movimiento `alta`.
-- **Editar el stock de un producto:** registra un movimiento `recuento`.
-- **Añadir al carrito o cambiar una cantidad:** comprueba que hay suficientes unidades disponibles.
-- **Retirar un producto:** elimina también sus existencias y su historial. Con base de datos se revisará en la fase 3.
-
-### Fuera por ahora
-
-| Queda fuera | Cuándo |
+| Campo | Qué es |
 | --- | --- |
-| Reservas con caducidad y movimiento `venta` | Fase 5, con el checkout |
-| Varios almacenes | Sin fecha: una tienda, un almacén |
-| Aviso de stock bajo | Cuando exista el panel de administración (fase 7) |
-| Conectores con proveedores o marketplaces | Cuando haya autenticación (fase 4). Usarán la misma ruta de movimientos con `referencia` |
+| `varianteId` | La variante a la que pertenecen |
+| `cantidad` | Unidades en el almacén |
+| `reservada` | Unidades apartadas para pedidos sin pagar. Vale `0` hasta la fase 5 |
 
-## Descartado
+Lo que se puede vender es `cantidad − reservada`. Se calcula, no se guarda.
 
-- **Dejar el stock en `Producto` hasta la fase 5:** obliga a separarlo después con datos ya guardados y a la vez que se añaden las reservas.
-- **Solo un número, sin historial:** más simple, pero no explica por qué el stock tiene el valor que tiene, y las devoluciones y mermas quedan invisibles.
+Y cada cambio queda apuntado como un **movimiento**, con su motivo:
+
+| Motivo | Qué hace | Cuándo |
+| --- | --- | --- |
+| `alta` | Fija la cantidad inicial | Al crear la variante |
+| `reposicion` | Suma | Llega mercancía |
+| `devolucion` | Suma | Un cliente devuelve algo |
+| `merma` | Resta | Rotura, pérdida o robo |
+| `recuento` | Fija la cantidad contada | Inventario físico o corrección |
+
+Las reglas:
+
+1. La cantidad nunca baja de lo reservado ni de 0.
+2. La cantidad solo cambia con un movimiento.
+3. Los movimientos no se editan ni se borran. Un error se corrige con otro movimiento.
+4. Si llega dos veces un movimiento con la misma `referencia` (un albarán, por ejemplo), se aplica solo una vez.
+5. Un solo almacén por tienda.
+
+El inventario no conoce el catálogo ni el carrito. Los que los combinan son los flujos: al crear un producto se dan de alta sus existencias, y al añadir al carrito se comprueba que hay unidades.
 
 ## Consecuencias
 
-- El contrato de la API no cambia: `POST /productos` sigue recibiendo `stock` y los productos siguen devolviéndolo (las unidades disponibles). Se **añaden** rutas para consultar el inventario y registrar movimientos ([api.md](../arquitectura/api.md#inventario)).
-- Las reservas de la fase 5 encajan sin rediseñar: `reservada` ya existe.
-- La fase 3 parte de dos tablas, existencias y movimientos, con la restricción `cantidad >= 0` en la base de datos.
-- Cuesta un refactor del núcleo y dos flujos nuevos (crear producto y comprobar disponibilidad) antes de la tarea 2.3.
+**Positivas:** el stock siempre tiene explicación, y las reservas de la fase 5 encajan sin rediseñar nada.
+
+**Negativas:** crear o retirar un producto ya no es una sola operación: hay que tocar también el inventario.
+
+## Implementación
+
+`packages/nucleo/src/inventario.ts`. Fuera por ahora: reservas y movimiento `venta` (fase 5), varios almacenes y aviso de stock bajo (fase 7).

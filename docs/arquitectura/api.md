@@ -2,7 +2,7 @@
 
 - **Estado:** propuesta · [tarea 2.1](../roadmap/fase-2-api.md#21--contrato-de-la-api)
 - **Fase:** 2
-- **Decisiones:** [ADR-0004](../adr/0004-nestjs-para-la-api.md) · [ADR-0007](../adr/0007-validacion-con-zod-en-la-api.md) · [ADR-0009](../adr/0009-sku-unico-por-producto.md) (propuesta) · [ADR-0011](../adr/0011-inventario.md) (propuesta)
+- **Decisiones:** [ADR-0004](../adr/0004-nestjs-para-la-api.md) · [ADR-0007](../adr/0007-validacion-con-zod-en-la-api.md) · [ADR-0011](../adr/0011-inventario.md) · [ADR-0012](../adr/0012-variantes.md)
 
 Qué ofrece la API y cómo responde. Este documento fija el diseño; la implementación lo sigue.
 ## Convenciones
