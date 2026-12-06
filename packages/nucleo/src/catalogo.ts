@@ -3,15 +3,61 @@
  * Las funciones reciben el catálogo por parámetro y nunca lo modifican.
  */
 
-import type { Producto, Categoria } from "./producto.ts";
+import { ProductoNoEncontrado, type Categoria, type NuevoProducto, type Producto } from "./producto.ts";
+import type { Repositorio } from "./repositorio.ts";
 
 export const catalogo: Producto[] = [
-    { id: 1, nombre: "Camiseta",        precio: 1990, stock: 10, categoria: "camisetas" },
-    { id: 2, nombre: "Sudadera",        precio: 3990, stock: 4,  categoria: "sudaderas" },
-    { id: 3, nombre: "Vaqueros",        precio: 4990, stock: 7,  categoria: "pantalones" },
-    { id: 4, nombre: "Zapatillas",      precio: 5990, stock: 3,  categoria: "zapatillas" },
-    { id: 5, nombre: "Camiseta básica", precio: 1290, stock: 15, categoria: "camisetas" },
+    {
+        id: 1,
+        nombre: "Camiseta",
+        categoria: "camisetas",
+        opciones: [{ nombre: "Talla", valores: ["S", "M", "L"] }],
+        variantes: [
+            { id: 1, sku: "CAM-S", precio: 1990, opciones: { Talla: "S" } },
+            { id: 2, sku: "CAM-M", precio: 1990, opciones: { Talla: "M" } },
+            { id: 3, sku: "CAM-L", precio: 1990, opciones: { Talla: "L" } },
+        ],
+    },
+    {
+        id: 2,
+        nombre: "Sudadera",
+        categoria: "sudaderas",
+        opciones: [],
+        variantes: [{ id: 4, sku: "SUD", precio: 3990, opciones: {} }],
+    },
+    {
+        id: 3,
+        nombre: "Vaqueros",
+        categoria: "pantalones",
+        opciones: [{ nombre: "Talla", valores: ["40", "42"] }],
+        variantes: [
+            { id: 5, sku: "VAQ-40", precio: 4990, opciones: { Talla: "40" } },
+            { id: 6, sku: "VAQ-42", precio: 4990, opciones: { Talla: "42" } },
+        ],
+    },
+    {
+        id: 4,
+        nombre: "Zapatillas",
+        categoria: "zapatillas",
+        opciones: [{ nombre: "Talla", valores: ["42", "43"] }],
+        variantes: [
+            { id: 7, sku: "ZAP-42", precio: 5990, opciones: { Talla: "42" } },
+            { id: 8, sku: "ZAP-43", precio: 5990, opciones: { Talla: "43" } },
+        ],
+    },
+    {
+        id: 5,
+        nombre: "Camiseta básica",
+        categoria: "camisetas",
+        opciones: [],
+        variantes: [{ id: 9, sku: "CAM-BAS", precio: 1290, opciones: {} }],
+    },
 ];
+
+/** El precio de la variante más barata, en céntimos: el «desde» que se enseña en los listados. */
+export function precioDesde(producto: Producto): number {
+    return Math.min(...producto.variantes.map(variante => variante.precio));
+}
 
 /** Devuelve el producto con ese id, o `undefined` si no existe. */
 export function buscarPorId(catalogo: Producto[], id: number): Producto | undefined {
@@ -23,9 +69,46 @@ export function filtrarPorCategoria(catalogo: Producto[], categoria: Categoria):
     return catalogo.filter(p => p.categoria === categoria);
 }
 
-/** Devuelve una copia ordenada de más barato a más caro, sin tocar el original. */
+/** Devuelve una copia ordenada por precio desde, de más barato a más caro, sin tocar el original. */
 export function ordenarPorPrecio(catalogo: Producto[]): Producto[] {
-    return catalogo.toSorted((a, b) => a.precio - b.precio);
+    return catalogo.toSorted((a, b) => precioDesde(a) - precioDesde(b));
 }
 
+/** Lo que se puede editar de la ficha. Las opciones y las variantes se editan aparte. */
+type EdicionProducto = Partial<Pick<NuevoProducto, "nombre" | "descripcion" | "categoria">>;
 
+type ResumenProducto = {
+    id: number;
+    nombre: string;
+    precioDesde: number;
+};
+
+/**
+ * Devuelve un producto nuevo con los cambios aplicados y lo guarda.
+ * Un campo que llega como undefined no borra el valor actual.
+ * Lanza ProductoNoEncontrado si el id no existe.
+ */
+export function editarProducto(repo: Repositorio<Producto>, id: number, cambios: EdicionProducto): Producto {
+    const producto = repo.buscarPorId(id);
+    if (producto === undefined) {
+        throw new ProductoNoEncontrado(`El producto ${id} no ha sido encontrado`);
+    }
+
+    const productoEditado: Producto = {
+        ...producto,
+        nombre: cambios.nombre ?? producto.nombre,
+        descripcion: cambios.descripcion ?? producto.descripcion,
+        categoria: cambios.categoria ?? producto.categoria,
+    };
+    repo.guardar(productoEditado);
+    return productoEditado;
+}
+
+/** Lista todos los productos con su id, su nombre y el precio desde el que se venden. */
+export function listarResumen(repo: Repositorio<Producto>): ResumenProducto[] {
+    return repo.todos().map(producto => ({
+        id: producto.id,
+        nombre: producto.nombre,
+        precioDesde: precioDesde(producto),
+    }));
+}

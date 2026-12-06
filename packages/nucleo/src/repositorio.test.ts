@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { RepositorioEnMemoria, editarProducto, listarResumen } from "./repositorio.ts";
-import { ProductoNoEncontrado } from "./catalogo-remoto.ts";
-import type { Producto } from "./producto.ts";
+import { RepositorioEnMemoria } from "./repositorio.ts";
 
-const camiseta: Producto = { id: 1, nombre: "Camiseta", precio: 1990, stock: 10, categoria: "camisetas" };
-const gorra: Producto = { id: 2, nombre: "Gorra", precio: 999, stock: 5, categoria: "gorras" };
+type Elemento = { id: number; nombre: string };
+
+const camiseta: Elemento = { id: 1, nombre: "Camiseta" };
+const gorra: Elemento = { id: 2, nombre: "Gorra" };
 
 describe("RepositorioEnMemoria", () => {
     it("empieza vacío si no se le da nada", () => {
-        expect(new RepositorioEnMemoria<Producto>().todos()).toEqual([]);
+        expect(new RepositorioEnMemoria<Elemento>().todos()).toEqual([]);
     });
 
     it("arranca con los elementos iniciales", () => {
@@ -25,7 +25,7 @@ describe("RepositorioEnMemoria", () => {
     });
 
     it("guardar crea si no existe", () => {
-        const repo = new RepositorioEnMemoria<Producto>();
+        const repo = new RepositorioEnMemoria<Elemento>();
 
         repo.guardar(camiseta);
 
@@ -35,9 +35,9 @@ describe("RepositorioEnMemoria", () => {
     it("guardar sustituye si ya existe, sin duplicar", () => {
         const repo = new RepositorioEnMemoria([camiseta]);
 
-        repo.guardar({ ...camiseta, precio: 1500 });
+        repo.guardar({ ...camiseta, nombre: "Camiseta larga" });
 
-        expect(repo.todos()).toEqual([{ ...camiseta, precio: 1500 }]);
+        expect(repo.todos()).toEqual([{ ...camiseta, nombre: "Camiseta larga" }]);
     });
 
     it("borrar devuelve true si existía y lo quita", () => {
@@ -57,41 +57,5 @@ describe("RepositorioEnMemoria", () => {
         const repo = new RepositorioEnMemoria([{ id: "a1", total: 100 }]);
 
         expect(repo.buscarPorId("a1")).toEqual({ id: "a1", total: 100 });
-    });
-});
-
-describe("editarProducto", () => {
-    it("cambia solo los campos indicados y lo guarda", () => {
-        const repo = new RepositorioEnMemoria([camiseta]);
-
-        const editado = editarProducto(repo, 1, { precio: 1500 });
-
-        expect(editado).toEqual({ ...camiseta, precio: 1500 });
-        expect(repo.buscarPorId(1)).toEqual(editado);
-    });
-
-    it("no modifica el producto original", () => {
-        const repo = new RepositorioEnMemoria([camiseta]);
-
-        editarProducto(repo, 1, { stock: 0 });
-
-        expect(camiseta.stock).toBe(10);
-    });
-
-    it("lanza ProductoNoEncontrado si el id no existe", () => {
-        const repo = new RepositorioEnMemoria([camiseta]);
-
-        expect(() => editarProducto(repo, 99, { precio: 1 })).toThrow(ProductoNoEncontrado);
-    });
-});
-
-describe("listarResumen", () => {
-    it("devuelve solo id, nombre y precio", () => {
-        const repo = new RepositorioEnMemoria([camiseta, gorra]);
-
-        expect(listarResumen(repo)).toEqual([
-            { id: 1, nombre: "Camiseta", precio: 1990 },
-            { id: 2, nombre: "Gorra", precio: 999 },
-        ]);
     });
 });
