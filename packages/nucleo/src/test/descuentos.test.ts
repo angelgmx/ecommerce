@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { subtotal, totalConCupon, CuponNoValido } from "../descuentos.ts";
+import { subtotal, totalConCupon } from "../descuentos.ts";
+import { CuponNoValido } from "../promociones.ts";
 import type { Carrito } from "../carrito.ts";
 import { productoSimple } from "./ayudas-de-prueba.ts";
 

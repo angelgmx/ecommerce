@@ -13,6 +13,7 @@ Cambios relevantes de cada versión. Formato basado en [Keep a Changelog](https:
 
 - El repositorio pasa a ser un monorepo con pnpm workspaces ([ADR-0008](docs/adr/0008-monorepo-con-pnpm-workspaces.md)): el núcleo se mueve a `packages/nucleo` como `@openecommerce/nucleo` y se compila a `dist/`.
 - npm se sustituye por pnpm en los scripts y la documentación.
+- Los cupones salen de `producto.ts` a su propio módulo, `promociones.ts`.
 
 ## [0.1.0] - 2026-11-17
 

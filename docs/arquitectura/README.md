@@ -37,14 +37,16 @@ Toda entrada se valida antes de llegar al controlador; los errores del dominio s
 
 | Módulo | Responsabilidad |
 | --- | --- |
-| `producto.ts` | Esquema de Zod del producto y tipos derivados (`Producto`, `NuevoProducto`, `Categoria`); cupones |
+| `producto.ts` | Esquema de Zod del producto y tipos derivados (`Producto`, `NuevoProducto`, `Categoria`) |
 | `producto-entrada.ts` | Convierte un JSON externo en un `NuevoProducto` validado o en la lista de errores |
 | `catalogo.ts` | Consultas sobre el catálogo: buscar, filtrar y ordenar |
 | `catalogo-remoto.ts` | El catálogo como fuente asíncrona, con caché |
 | `carrito.ts` | Operaciones inmutables del carrito: añadir, quitar y cambiar cantidad |
 | `carrito-seguro.ts` | Las mismas operaciones comprobando cantidad, existencia y stock; lanza `ErrorCarrito` |
-| `descuentos.ts` | Subtotal, descuentos por porcentaje y cupones |
+| `descuentos.ts` | Subtotal del carrito y total con cupón |
+| `promociones.ts` | Cupones: buscarlos por código y aplicarlos a un importe; lanza `CuponNoValido` |
 | `pedido.ts` | Checkout y ciclo de vida del pedido: `pendiente → pagado → enviado` |
+| `inventario.ts` | Existencias de cada variante y movimientos que las explican (alta, reposición, devolución, merma, recuento) |
 | `repositorio.ts` | Contrato `Repositorio<T>` y su implementación en memoria |
 
 ## Flujo de una compra
