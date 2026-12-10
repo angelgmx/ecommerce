@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { anadirSeguro, cambiarCantidadSeguro, ErrorCarrito } from "../carrito-seguro.ts";
-import type { Carrito } from "../carrito.ts";
-import { inventarioCon, productoSimple } from "./ayudas-de-prueba.ts";
+import type { Carrito } from "@openecommerce/carritos";
+import { productoSimple } from "@openecommerce/catalogo/pruebas";
+import { inventarioCon } from "./ayudas-de-prueba.ts";
 
 const productos = [
     productoSimple(1, "Camiseta", "camisetas", 1990),

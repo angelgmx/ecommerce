@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { buscarPorId, editarProducto, filtrarPorCategoria, listarResumen, ordenarPorPrecio, precioDesde } from "../catalogo.ts";
 import { ProductoNoEncontrado, type Producto } from "../producto.ts";
-import { RepositorioEnMemoria } from "../repositorio.ts";
-import { productoSimple } from "./ayudas-de-prueba.ts";
+import { RepositorioEnMemoria } from "@openecommerce/compartido";
+import { productoSimple } from "../pruebas.ts";
 
 const productos: Producto[] = [
     productoSimple(1, "Camiseta", "camisetas", 1990),

@@ -1,0 +1,30 @@
+{
+  "name": "@openecommerce/flujos",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@openecommerce/catalogo": "workspace:*",
+    "@openecommerce/inventario": "workspace:*",
+    "@openecommerce/carritos": "workspace:*",
+    "@openecommerce/pedidos": "workspace:*",
+    "@openecommerce/promociones": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

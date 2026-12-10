@@ -5,7 +5,7 @@
  */
 
 import { ProductoNoEncontrado, type Categoria, type NuevoProducto, type Producto, type Variante } from "./producto.ts";
-import type { Repositorio } from "./repositorio.ts";
+import type { Repositorio } from "@openecommerce/compartido";
 
 /** Datos de ejemplo: con ellos arranca el repositorio en memoria y, en la fase 3, el seed de la base de datos. */
 export const catalogo: Producto[] = [

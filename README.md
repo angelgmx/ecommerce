@@ -59,12 +59,14 @@ pnpm test
 ## Estructura
 
 ```text
-apps/api          API REST con NestJS
-packages/nucleo   Reglas de la tienda en TypeScript, sin framework
-docs              Arquitectura, hoja de ruta y decisiones
+apps/api              API REST con NestJS
+packages/modulos/*    Un paquete por módulo: catálogo, inventario, carritos, pedidos y promociones
+packages/flujos       Lo que combina módulos: checkout, total con cupón
+packages/compartido   Lo mínimo común a todos
+docs                  Arquitectura, hoja de ruta y decisiones
 ```
 
-El núcleo no depende de ningún framework ni base de datos; la API lo usa como una librería. Más detalle en la [arquitectura](docs/arquitectura/README.md) y en el [monorepo](docs/arquitectura/monorepo.md).
+Los módulos no dependen de ningún framework ni base de datos, ni unos de otros; la API los usa como librerías. Más detalle en la [arquitectura](docs/arquitectura/README.md) y en el [monorepo](docs/arquitectura/monorepo.md).
 
 **Stack:** TypeScript · NestJS · PostgreSQL · Prisma · Stripe · Redis · Next.js · Vitest · Docker · AWS
 

@@ -1,8 +1,6 @@
-import type { Producto } from "./producto.ts";
-import { buscarVariante } from "./catalogo.ts";
-import type { Carrito } from "./carrito.ts";
-import { anadir, cambiarCantidad } from "./carrito.ts";
-import { disponible, type Inventario } from "./inventario.ts";
+import { buscarVariante, type Producto } from "@openecommerce/catalogo";
+import { anadir, cambiarCantidad, type Carrito } from "@openecommerce/carritos";
+import { disponible, type Inventario } from "@openecommerce/inventario";
 
 // Comprueba cada operación contra el catálogo y el inventario antes de llamar a carrito.ts.
 

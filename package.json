@@ -9,12 +9,18 @@
   "packageManager": "pnpm@12.25.1",
   "scripts": {
     "build": "pnpm -r build",
-    "build:nucleo": "pnpm --filter @openecommerce/nucleo build",
-    "check": "pnpm build:nucleo && pnpm -r check",
-    "test": "pnpm build:nucleo && pnpm -r test",
-    "coverage": "pnpm -r coverage"
+    "build:paquetes": "pnpm -r --filter \"./packages/**\" build",
+    "check": "pnpm build:paquetes && pnpm -r check",
+    "test": "pnpm build:paquetes && pnpm -r test",
+    "coverage": "pnpm build:paquetes && vitest run --coverage"
   },
-  "keywords": ["ecommerce", "typescript", "nestjs", "tienda", "opensource"],
+  "keywords": [
+    "ecommerce",
+    "typescript",
+    "nestjs",
+    "tienda",
+    "opensource"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/angelgmx/ecommerce.git"
@@ -22,5 +28,9 @@
   "bugs": {
     "url": "https://github.com/angelgmx/ecommerce/issues"
   },
-  "homepage": "https://github.com/angelgmx/ecommerce#readme"
+  "homepage": "https://github.com/angelgmx/ecommerce#readme",
+  "devDependencies": {
+    "@vitest/coverage-v8": "catalog:",
+    "vitest": "catalog:"
+  }
 }

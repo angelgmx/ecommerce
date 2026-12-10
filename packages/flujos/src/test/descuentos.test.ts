@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { subtotal, totalConCupon } from "../descuentos.ts";
-import { CuponNoValido } from "../promociones.ts";
-import type { Carrito } from "../carrito.ts";
-import { productoSimple } from "./ayudas-de-prueba.ts";
+import { CuponNoValido } from "@openecommerce/promociones";
+import type { Carrito } from "@openecommerce/carritos";
+import { productoSimple } from "@openecommerce/catalogo/pruebas";
 
 const productos = [
     productoSimple(1, "Camiseta", "camisetas", 1990),
@@ -36,26 +36,8 @@ describe("subtotal", () => {
 describe("totalConCupon", () => {
     const dosCamisetas: Carrito = [{ varianteId: 1, cantidad: 2 }];
 
-    it("aplica un cupón de porcentaje", () => {
+    it("aplica el cupón al subtotal del carrito", () => {
         expect(totalConCupon(productos, dosCamisetas, "VERANO20")).toBe(3184);
-    });
-
-    it("redondea el descuento al céntimo", () => {
-        const unaGorra: Carrito = [{ varianteId: 2, cantidad: 1 }];
-
-        expect(totalConCupon(productos, unaGorra, "VERANO20")).toBe(799);
-    });
-
-    it("aplica un cupón fijo", () => {
-        expect(totalConCupon(productos, dosCamisetas, "AHORRA5")).toBe(3480);
-    });
-
-    it("un cupón fijo mayor que el carrito deja el total en 0, nunca negativo", () => {
-        expect(totalConCupon(productos, dosCamisetas, "MEGADTO")).toBe(0);
-    });
-
-    it("acepta el código en minúsculas y con espacios", () => {
-        expect(totalConCupon(productos, dosCamisetas, "  verano20 ")).toBe(3184);
     });
 
     it("con el carrito vacío el total es 0", () => {

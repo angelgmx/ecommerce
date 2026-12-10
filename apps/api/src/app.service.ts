@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import {anadir, subtotal} from '@openecommerce/nucleo'
-import type { Producto } from '@openecommerce/nucleo'
+import { anadir } from '@openecommerce/carritos'
+import type { Producto } from '@openecommerce/catalogo'
+import { subtotal } from '@openecommerce/flujos'
 
 const catalogo: Producto[] = [
   { id: 1, nombre: 'Camiseta básica', categoria: 'camisetas', opciones: [], variantes: [{ id: 1, sku: 'CAM-BAS', precio: 1990, opciones: {} }] },

@@ -3,10 +3,9 @@
  * Todos los importes van en céntimos enteros.
  */
 
-import type { Producto } from "./producto.ts";
-import type { Carrito } from "./carrito.ts";
-import { buscarVariante } from "./catalogo.ts";
-import { aplicarCupon } from "./promociones.ts";
+import { buscarVariante, type Producto } from "@openecommerce/catalogo";
+import type { Carrito } from "@openecommerce/carritos";
+import { aplicarCupon } from "@openecommerce/promociones";
 
 // Si una línea apunta a una variante que ya no está en el catálogo, no suma nada.
 export function subtotal(catalogo: Producto[], carrito: Carrito): number {

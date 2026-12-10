@@ -7,8 +7,9 @@ Esta página es la visión general. Cada parte del sistema tiene su documento, q
 
 | Documento | Contenido | Estado |
 | --- | --- | --- |
-| Visión general (esta página) | Capas, módulos del núcleo, flujo de compra, principios y estrategia de pruebas | vigente |
-| [`monorepo.md`](monorepo.md) | Estructura del repositorio, qué hace cada fichero, cómo usa la API el núcleo y comandos | vigente |
+| Visión general (esta página) | Capas, módulos, flujo de compra, principios y estrategia de pruebas | vigente |
+| [`monolito-modular.md`](monolito-modular.md) | Cómo está dividida la tienda en módulos, sus reglas y dónde va cada cosa nueva | vigente |
+| [`monorepo.md`](monorepo.md) | Estructura del repositorio, qué hace cada fichero, cómo se usan los paquetes y comandos | vigente |
 | [`api.md`](api.md) | Contrato de la API: recursos, rutas, códigos de estado y formato de error | fase 2 |
 | [`modelo-de-datos.md`](modelo-de-datos.md) | Entidades, relaciones, restricciones e índices | fase 3 |
 | [`seguridad.md`](seguridad.md) | Autenticación, autorización y revisión frente al OWASP Top 10 | fase 4 |
@@ -33,21 +34,19 @@ La dependencia va siempre hacia dentro: la API conoce el núcleo, el núcleo no 
 
 Toda entrada se valida antes de llegar al controlador; los errores del dominio se traducen a HTTP en un único punto. El controlador solo traduce y delega.
 
-## Módulos del núcleo
+## Módulos
 
-| Módulo | Responsabilidad |
-| --- | --- |
-| `producto.ts` | Esquema de Zod del producto y tipos derivados (`Producto`, `NuevoProducto`, `Categoria`) |
-| `producto-entrada.ts` | Convierte un JSON externo en un `NuevoProducto` validado o en la lista de errores |
-| `catalogo.ts` | Consultas sobre el catálogo: buscar, filtrar y ordenar |
-| `catalogo-remoto.ts` | El catálogo como fuente asíncrona, con caché |
-| `carrito.ts` | Operaciones inmutables del carrito: añadir, quitar y cambiar cantidad |
-| `carrito-seguro.ts` | Las mismas operaciones comprobando cantidad, existencia y stock; lanza `ErrorCarrito` |
-| `descuentos.ts` | Subtotal del carrito y total con cupón |
-| `promociones.ts` | Cupones: buscarlos por código y aplicarlos a un importe; lanza `CuponNoValido` |
-| `pedido.ts` | Checkout y ciclo de vida del pedido: `pendiente → pagado → enviado` |
-| `inventario.ts` | Existencias de cada variante y movimientos que las explican (alta, reposición, devolución, merma, recuento) |
-| `repositorio.ts` | Contrato `Repositorio<T>` y su implementación en memoria |
+Un paquete por módulo ([ADR-0008](../adr/0008-monolito-modular.md)). Un módulo no usa otro: lo que combina varios va en `flujos`. Explicado a fondo en [`monolito-modular.md`](monolito-modular.md).
+
+| Paquete | Archivos | Responsabilidad |
+| --- | --- | --- |
+| `catalogo` | `producto.ts`, `producto-entrada.ts`, `catalogo.ts`, `catalogo-remoto.ts` | Esquema del producto y sus variantes, entrada desde JSON y consultas: buscar, filtrar y ordenar |
+| `inventario` | `inventario.ts` | Existencias de cada variante y movimientos que las explican |
+| `carritos` | `carrito.ts` | Añadir, quitar y cambiar cantidad, sin estado mutable |
+| `pedidos` | `pedido.ts` | El pedido y su ciclo de vida: `pendiente → pagado → enviado` |
+| `promociones` | `promociones.ts` | Cupones: buscarlos por código y aplicarlos a un importe |
+| `flujos` | `carrito-seguro.ts`, `descuentos.ts`, `checkout.ts` | Carrito con comprobación de stock, subtotal y total con cupón, y del carrito al pedido |
+| `compartido` | `repositorio.ts` | Contrato `Repositorio<T>` y su implementación en memoria |
 
 ## Flujo de una compra
 
@@ -62,23 +61,23 @@ Toda entrada se valida antes de llegar al controlador; los errores del dominio s
 | Principio | Motivo | Referencia |
 | --- | --- | --- |
 | Importes en céntimos enteros | La aritmética de coma flotante descuadra los totales (`0.1 + 0.2 !== 0.3`) | Fase 1 |
-| Estado inmutable en el núcleo | Sin efectos secundarios ni datos a medias si una operación falla | [ADR-0003](../adr/0003-estado-inmutable-en-el-nucleo.md) |
-| Validar en la frontera | Los tipos desaparecen al ejecutar; todo dato externo se valida al entrar y lo de dentro ya es de fiar | [ADR-0006](../adr/0006-el-producto-sale-del-esquema-de-zod.md), [ADR-0007](../adr/0007-validacion-con-zod-en-la-api.md) |
-| Una sola fuente de verdad por modelo | El tipo se deriva del esquema; tipo y validación no pueden contradecirse | [ADR-0006](../adr/0006-el-producto-sale-del-esquema-de-zod.md) |
-| El identificador lo asigna el sistema | Nadie puede sobrescribir un recurso existente enviando su id | [ADR-0006](../adr/0006-el-producto-sale-del-esquema-de-zod.md) |
+| Datos inmutables | Sin efectos secundarios ni datos a medias si una operación falla | [ADR-0003](../adr/0003-datos-inmutables.md) |
+| Validar en la frontera | Los tipos desaparecen al ejecutar; todo dato externo se valida al entrar y lo de dentro ya es de fiar | [ADR-0006](../adr/0006-zod.md) |
+| Una sola fuente de verdad por modelo | El tipo se deriva del esquema; tipo y validación no pueden contradecirse | [ADR-0006](../adr/0006-zod.md) |
+| El identificador lo asigna el sistema | Nadie puede sobrescribir un recurso existente enviando su id | [ADR-0006](../adr/0006-zod.md) |
 | Errores del dominio con clase propia | La API traduce cada error a su código HTTP por su clase, sin depender del texto del mensaje | Fase 2 |
-| Un inquilino por instalación | Cada tienda despliega la suya: imposible mezclar datos entre tiendas | [ADR-0002](../adr/0002-un-inquilino-por-instalacion.md) |
+| Una tienda por instalación | Cada tienda despliega la suya: imposible mezclar datos entre tiendas | [ADR-0002](../adr/0002-una-tienda-por-instalacion.md) |
 
 ## Estrategia de pruebas
 
 | Nivel | Qué cubre | Herramienta | Desde |
 | --- | --- | --- | --- |
-| Unitario | El núcleo completo, con umbral de cobertura del 80 % | Vitest | Fase 1 |
+| Unitario | Todos los paquetes, con umbral de cobertura del 80 % | Vitest | Fase 1 |
 | e2e | Cada endpoint de la API: respuesta correcta, validación y errores | Vitest + Supertest | Fase 2 |
 | Integración | Repositorios contra una base de datos de pruebas | Vitest + PostgreSQL en Docker | Fase 3 |
 
 ## Estructura del repositorio
 
-Desde la fase 2 el repositorio es un monorepo con pnpm workspaces ([ADR-0008](../adr/0008-monorepo-con-pnpm-workspaces.md)): el núcleo en `packages/nucleo` y la API en `apps/api`. Qué hace cada fichero y cómo se trabaja con él está en [`monorepo.md`](monorepo.md).
+Desde la fase 2 el repositorio es un monorepo con pnpm workspaces ([ADR-0007](../adr/0007-monorepo.md)): los módulos en `packages/` y la API en `apps/api`. Qué hace cada fichero y cómo se trabaja con él está en [`monorepo.md`](monorepo.md).
 
 ![Monorepo: la API importa el núcleo, nunca al revés](../assets/diagramas/monorepo.png)

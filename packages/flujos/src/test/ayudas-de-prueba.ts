@@ -1,10 +1,4 @@
-import type { Categoria, Producto } from "../producto.ts";
-import { InventarioEnMemoria } from "../inventario.ts";
-
-/** Producto sin opciones, con una sola variante que comparte su id y tiene el SKU `SKU-<id>`. */
-export function productoSimple(id: number, nombre: string, categoria: Categoria, precio: number): Producto {
-    return { id, nombre, categoria, opciones: [], variantes: [{ id, sku: `SKU-${id}`, precio, opciones: {} }] };
-}
+import { InventarioEnMemoria } from "@openecommerce/inventario";
 
 /** Inventario con las unidades indicadas para cada id de variante. */
 export function inventarioCon(unidades: Record<number, number>): InventarioEnMemoria {

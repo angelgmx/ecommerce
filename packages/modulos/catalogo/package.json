@@ -1,0 +1,31 @@
+{
+  "name": "@openecommerce/catalogo",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./pruebas": {
+      "types": "./dist/pruebas.d.ts",
+      "default": "./dist/pruebas.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "catalog:",
+    "@openecommerce/compartido": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

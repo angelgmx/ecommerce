@@ -28,7 +28,7 @@ type ProductoConVariantes = {
     variantes: { opciones: Record<string, string> }[];
 };
 
-/** Regla 2 del ADR-0012: la variante da un valor del menú a cada opción del producto, y a ninguna más. */
+/** Regla 2 del ADR-0009: la variante da un valor del menú a cada opción del producto, y a ninguna más. */
 function validarOpciones(producto: ProductoConVariantes, ctx: z.RefinementCtx): void {
     producto.variantes.forEach((variante, i) => {
         const ruta = ["variantes", i, "opciones"];
@@ -50,7 +50,7 @@ function validarOpciones(producto: ProductoConVariantes, ctx: z.RefinementCtx): 
     });
 }
 
-/** Regla 3 del ADR-0012: no hay dos variantes con la misma combinación, en el orden que sea. */
+/** Regla 3 del ADR-0009: no hay dos variantes con la misma combinación, en el orden que sea. */
 function validarCombinacionesUnicas(producto: ProductoConVariantes, ctx: z.RefinementCtx): void {
     const vistas = new Set<string>();
 

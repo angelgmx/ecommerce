@@ -1,5 +1,5 @@
 /**
- * Inventario: las existencias de cada variante y el historial de movimientos que las explica (ADR-0011).
+ * Inventario: las existencias de cada variante y el historial de movimientos que las explica (ADR-0010).
  * La cantidad solo cambia con un movimiento, y los movimientos no se editan ni se borran.
  * No conoce el catálogo ni el carrito: los flujos lo combinan con ellos.
  */
