@@ -3,7 +3,7 @@
  * y devuelve una promesa, como si los datos vinieran de una base de datos o de otro servidor.
  */
 
-import type { Producto } from "./producto.ts";
+import { ProductoNoEncontrado, type Producto } from "./producto.ts";
 import { catalogo, buscarPorId } from "./catalogo.ts";
 
 /** Devuelve una promesa que se cumple pasados `ms` milisegundos. No da ningún valor. */
@@ -21,16 +21,6 @@ async function obtenerCatalogo(): Promise<Producto[]> {
     await esperar(200);
     // Copia con spread: quien la reciba puede modificarla sin tocar el catálogo original.
     return [...catalogo];
-}
-
-/** Error específico de «el producto que pides no existe en el catálogo». */
-export class ProductoNoEncontrado extends Error {
-    constructor(mensaje: string) {
-        // super llama al constructor de Error, que guarda el mensaje.
-        super(mensaje);
-        // name sirve para distinguirlo en un catch y aparece en la consola.
-        this.name = "ProductoNoEncontrado";
-    }
 }
 
 /**

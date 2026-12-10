@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { obtenerProducto, crearCatalogoConCache, ProductoNoEncontrado } from "./catalogo-remoto.ts";
-import { catalogo } from "./catalogo.ts";
+import { obtenerProducto, crearCatalogoConCache } from "../catalogo-remoto.ts";
+import { ProductoNoEncontrado } from "../producto.ts";
+import { catalogo } from "../catalogo.ts";
 
 beforeEach(() => {
     vi.useFakeTimers();

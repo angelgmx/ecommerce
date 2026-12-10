@@ -1,11 +1,11 @@
 /**
- * Carrito de la compra: una lista de líneas con el producto y sus unidades.
+ * Carrito de la compra: una lista de líneas con la variante y sus unidades.
  * Las funciones nunca modifican el carrito que reciben: devuelven uno nuevo.
  */
 
 /** Una línea del carrito. Guarda solo el id: el nombre y el precio ya están en el catálogo. */
 export type LineaCarrito = {
-    productoId: number;
+    varianteId: number;
     cantidad: number;
 };
 
@@ -13,21 +13,21 @@ export type LineaCarrito = {
 export type Carrito = LineaCarrito[];
 
 /**
- * Mete unidades de un producto en el carrito.
+ * Mete unidades de una variante en el carrito.
  * Si no estaba, crea una línea nueva al final; si ya estaba, suma la cantidad.
  */
-export function anadir(carrito: Carrito, productoId: number, cantidad: number): Carrito {
-    // some: ¿hay alguna línea con este producto? Devuelve true o false.
-    const estaEnCarrito = carrito.some(linea => linea.productoId === productoId);
+export function anadir(carrito: Carrito, varianteId: number, cantidad: number): Carrito {
+    // some: ¿hay alguna línea con esta variante? Devuelve true o false.
+    const estaEnCarrito = carrito.some(linea => linea.varianteId === varianteId);
 
     if (!estaEnCarrito) {
         // Spread de array: copia todas las líneas y añade la nueva al final.
-        return [...carrito, { productoId, cantidad }];
+        return [...carrito, { varianteId, cantidad }];
     }
 
     // map: recorre todas las líneas y devuelve un array nuevo del mismo tamaño.
     return carrito.map(linea => {
-        if (linea.productoId === productoId) {
+        if (linea.varianteId === varianteId) {
             // Spread de objeto: copia la línea y pisa la cantidad con la suma.
             return { ...linea, cantidad: linea.cantidad + cantidad };
         }
@@ -37,24 +37,24 @@ export function anadir(carrito: Carrito, productoId: number, cantidad: number): 
 }
 
 /**
- * Saca un producto del carrito.
- * filter se queda con las líneas que NO son ese producto; si no estaba, el carrito sale igual.
+ * Saca una variante del carrito.
+ * filter se queda con las líneas que NO son esa variante; si no estaba, el carrito sale igual.
  */
-export function quitar(carrito: Carrito, productoId: number): Carrito {
-    return carrito.filter(linea => linea.productoId !== productoId);
+export function quitar(carrito: Carrito, varianteId: number): Carrito {
+    return carrito.filter(linea => linea.varianteId !== varianteId);
 }
 
 /**
- * Pone la cantidad exacta de un producto (sustituye, no suma).
- * Con 0 o menos, quita la línea. Si el producto no está, el carrito sale igual.
+ * Pone la cantidad exacta de una variante (sustituye, no suma).
+ * Con 0 o menos, quita la línea. Si la variante no está, el carrito sale igual.
  */
-export function cambiarCantidad(carrito: Carrito, productoId: number, cantidad: number): Carrito {
+export function cambiarCantidad(carrito: Carrito, varianteId: number, cantidad: number): Carrito {
     if (cantidad <= 0) {
-        return quitar(carrito, productoId);
+        return quitar(carrito, varianteId);
     }
 
     return carrito.map(linea => {
-        if (linea.productoId === productoId) {
+        if (linea.varianteId === varianteId) {
             return { ...linea, cantidad };
         }
         return linea;

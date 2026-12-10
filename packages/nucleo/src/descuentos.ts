@@ -6,14 +6,14 @@
 import type { Producto } from "./producto.ts";
 import { buscarCupon } from "./producto.ts";
 import type { Carrito } from "./carrito.ts";
-import { buscarPorId } from "./catalogo.ts";
+import { buscarVariante } from "./catalogo.ts";
 
-// Si una línea apunta a un producto que ya no está en el catálogo, no suma nada.
+// Si una línea apunta a una variante que ya no está en el catálogo, no suma nada.
 export function subtotal(catalogo: Producto[], carrito: Carrito): number {
     const total = carrito.reduce((acc, linea) => {
-        const producto = buscarPorId(catalogo, linea.productoId);
-        if (producto === undefined) return acc;
-        return acc + producto.precio * linea.cantidad;
+        const encontrada = buscarVariante(catalogo, linea.varianteId);
+        if (encontrada === undefined) return acc;
+        return acc + encontrada.variante.precio * linea.cantidad;
     }, 0);
 
     return total;

@@ -1,9 +1,11 @@
 # ADR-0009: SKU único por producto
 
-- **Estado:** propuesta
+- **Estado:** sustituida por [ADR-0012](0012-variantes.md)
 - **Fecha:** 2026-11-23
 - **Fase:** 3
 
+> **Sustituida:** el SKU único se mantiene, pero en cada variante y no en el producto. Ver el [ADR-0012](0012-variantes.md).
+>
 > Cada producto tendrá un código SKU único. Crear un producto con un SKU que ya existe se rechaza con `409 Conflict`. Se implementa en la fase 3, cuando la base de datos pueda garantizar la unicidad.
 
 ## Contexto

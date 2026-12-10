@@ -27,6 +27,8 @@ Los ficheros viven en esta carpeta numerados por orden cronológico; el registro
 | [0004](0004-nestjs-para-la-api.md) | NestJS para la API | ✅ aceptada |
 | [0007](0007-validacion-con-zod-en-la-api.md) | Validación con Zod también en la API | ✅ aceptada |
 | [0008](0008-monorepo-con-pnpm-workspaces.md) | Monorepo con pnpm workspaces | ✅ aceptada |
+| [0011](0011-inventario.md) | Inventario propio, con historial de movimientos | ✅ aceptada |
+| [0012](0012-variantes.md) | Productos con opciones y variantes | ✅ aceptada |
 | — | Dónde vive el carrito entre peticiones | ⏳ pendiente |
 
 ### Fase 3 · Persistencia
@@ -34,7 +36,7 @@ Los ficheros viven en esta carpeta numerados por orden cronológico; el registro
 | ADR | Decisión | Estado |
 | --- | --- | --- |
 | [0005](0005-postgresql-como-base-de-datos.md) | PostgreSQL como base de datos | ✅ aceptada |
-| [0009](0009-sku-unico-por-producto.md) | SKU único por producto | 📝 propuesta |
+| [0009](0009-sku-unico-por-producto.md) | SKU único por producto | ↪️ sustituida por [0012](0012-variantes.md) |
 | — | ORM: Prisma o alternativa | ⏳ pendiente |
 
 ### Fases 4 a 9

@@ -2,7 +2,7 @@
 
 - **Estado:** propuesta · [tarea 2.1](../roadmap/fase-2-api.md#21--contrato-de-la-api)
 - **Fase:** 2
-- **Decisiones:** [ADR-0004](../adr/0004-nestjs-para-la-api.md) · [ADR-0007](../adr/0007-validacion-con-zod-en-la-api.md) · [ADR-0009](../adr/0009-sku-unico-por-producto.md) (propuesta)
+- **Decisiones:** [ADR-0004](../adr/0004-nestjs-para-la-api.md) · [ADR-0007](../adr/0007-validacion-con-zod-en-la-api.md) · [ADR-0011](../adr/0011-inventario.md) · [ADR-0012](../adr/0012-variantes.md)
 
 Qué ofrece la API y cómo responde. Este documento fija el diseño; la implementación lo sigue.
 ## Convenciones
@@ -59,6 +59,7 @@ Cada error del núcleo se traduce a un código HTTP en un solo sitio, el filtro 
 | `ErrorCarrito` · `CANTIDAD_NO_VALIDA` | `CANTIDAD_NO_VALIDA`     | `400` | La cantidad no es un entero mayor que 0 al añadir, o mayor o igual que 0 al cambiarla | Es un valor incorrecto de la petición; Zod lo para antes y el núcleo lo repite por seguridad      |
 | `ErrorCarrito` · `STOCK_INSUFICIENTE` | `STOCK_INSUFICIENTE`     | `409` | La cantidad del carrito supera el stock                                               | La petición es correcta, pero choca con el estado actual del catálogo; puede funcionar más tarde  |
 | Carrito no encontrado *(API)*         | `CARRITO_NO_ENCONTRADO`  | `404` | El carrito de la ruta no existe                                                       | Es el recurso de la ruta; lo detecta el servicio al buscarlo, porque el núcleo no guarda carritos |
+| `ErrorInventario` · `STOCK_INSUFICIENTE` | `STOCK_INSUFICIENTE` | `409` | Un movimiento dejaría la cantidad por debajo de 0                                     | Mismo hecho que en el carrito: no hay unidades suficientes ahora mismo                            |
 
 Todos salen del núcleo salvo el marcado *(API)*. `ErrorCarrito` lleva un campo `motivo` con una unión de literales: el filtro lo trata con un `switch` y TypeScript avisa si aparece un motivo sin traducir. `ErrorPedido` entra en la tabla en la fase 5.
 
@@ -94,14 +95,52 @@ Los parámetros con `?` son opcionales. Los de ruta van entre llaves en la propi
 | 09  | Cambiar la cantidad de una línea | `PATCH`  | `/carritos/{id}/lineas/{productoId}` | —                      | `cantidad`                                   | `200` carrito  | `400`, `404`, `409` |
 | 10  | Quitar una línea                 | `DELETE` | `/carritos/{id}/lineas/{productoId}` | —                      | —                                            | `204`          | `400`, `404`        |
 | 11  | Consultar el total               | `GET`    | `/carritos/{id}/total`               | `cupon?`               | —                                            | `200` desglose | `400`, `404`        |
+| 12  | Consultar el inventario          | `GET`    | `/productos/{id}/inventario`         | —                      | —                                            | `200` existencias | `400`, `404`     |
+| 13  | Registrar un movimiento          | `POST`   | `/productos/{id}/inventario/movimientos` | —                  | `motivo`, `cantidad`, `nota?`, `referencia?`              | `201` / `200` movimiento | `400`, `404`, `409` |
+| 14  | Listar los movimientos           | `GET`    | `/productos/{id}/inventario/movimientos` | —                  | —                                            | `200` lista    | `400`, `404`        |
 
 ## Productos
 
 - **Listar (RF-01):** `orden` acepta `precio` y `-precio`; sin él, por `id`. A igual precio, desempata por `id`.
 - **Consultar (RF-02):** devuelve el producto. El `id` con formato no válido responde `400`; si no existe, `404`.
+- **Stock:** el campo `stock` de un producto son sus unidades **disponibles**. Lo gestiona el [inventario](#inventario): crear un producto registra un movimiento `alta`, y editar `stock` registra un `recuento`.
 - **Crear (RF-03):** el `id` lo asigna el sistema. `nombre` no puede estar vacío; `precio` es un entero en céntimos mayor que 0; `stock`, un entero mayor o igual que 0; `categoria`, una de `camisetas`, `pantalones`, `zapatillas`, `gorras` o `sudaderas`. Hasta la fase 3 se permiten duplicados ([ADR-0009](../adr/0009-sku-unico-por-producto.md)).
 - **Editar (RF-04):** cambia solo los campos enviados, con las mismas reglas que al crear. Un cuerpo vacío responde `400`.
 - **Retirar (RF-05):** borra el producto del catálogo. Los carritos que lo tenían no lo suman en el total, y el checkout los rechaza.
+
+## Inventario
+
+Las existencias y los movimientos de cada producto ([ADR-0011](../adr/0011-inventario.md)). Las existencias se devuelven como `{ productoId, cantidad, reservada, disponible }`; `reservada` vale `0` hasta la fase 5.
+
+- **Consultar (RF-12):** devuelve las existencias del producto. Si el producto no existe, `404`.
+- **Registrar un movimiento (RF-13):** `motivo` es `reposicion`, `devolucion`, `merma` o `recuento`; `alta` lo registra solo el sistema al crear el producto. `cantidad` es un entero: las unidades que entran o salen, mayor que 0, o en un `recuento` las unidades contadas, mayor o igual que 0. Nunca lleva signo: el motivo decide si suma o resta. `nota` es texto opcional de hasta 200 caracteres. `referencia` es el identificador opcional del sistema que lo envía (hasta 100 caracteres): si ya se registró para ese producto, devuelve `200` con el movimiento original y no lo aplica otra vez. Si el movimiento dejaría la cantidad por debajo de lo reservado, `409`. Devuelve el movimiento creado y las existencias resultantes.
+- **Listar los movimientos (RF-14):** del más reciente al más antiguo, sin paginación hasta la fase 5.
+
+Ejemplo: llegan 20 unidades del producto `104`.
+
+```bash
+curl -X POST http://localhost:3000/productos/104/inventario/movimientos \
+  -H "Content-Type: application/json" \
+  -d '{"motivo": "reposicion", "cantidad": 20, "nota": "Pedido al proveedor", "referencia": "ALB-2026-118"}'
+```
+
+Respuesta `201`:
+
+```json
+{
+  "movimiento": {
+    "id": 31,
+    "productoId": 104,
+    "motivo": "reposicion",
+    "variacion": 20,
+    "cantidadResultante": 25,
+    "nota": "Pedido al proveedor",
+    "referencia": "ALB-2026-118",
+    "fecha": "2026-12-02T18:30:00.000Z"
+  },
+  "existencias": { "productoId": 104, "cantidad": 25, "reservada": 0, "disponible": 25 }
+}
+```
 
 ## Carritos
 

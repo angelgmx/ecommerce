@@ -4,7 +4,7 @@ export default defineConfig({
     test: {
         coverage: {
             include: ["src/**/*.ts"],
-            exclude: ["src/**/*.test.ts"],
+            exclude: ["src/test/**"],
             thresholds: {
                 lines: 80,
                 branches: 80,

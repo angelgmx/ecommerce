@@ -1,9 +1,10 @@
 import type { Producto } from "./producto.ts";
-import { buscarPorId } from "./catalogo.ts";
+import { buscarVariante } from "./catalogo.ts";
 import type { Carrito } from "./carrito.ts";
 import { anadir, cambiarCantidad } from "./carrito.ts";
+import { disponible, type Inventario } from "./inventario.ts";
 
-// Comprueba cada operación contra el catálogo antes de llamar a carrito.ts.
+// Comprueba cada operación contra el catálogo y el inventario antes de llamar a carrito.ts.
 
 // Error propio del carrito: permite distinguir en un catch los fallos del carrito de cualquier otro.
 export class ErrorCarrito extends Error {
@@ -13,51 +14,49 @@ export class ErrorCarrito extends Error {
     }
 }
 
-// Añade unidades de un producto al carrito si la cantidad es válida, el producto existe
+/** Lanza ErrorCarrito si el inventario no tiene `cantidad` unidades disponibles de la variante. */
+export function exigirDisponible(inventario: Inventario, varianteId: number, nombre: string, cantidad: number): void {
+    if (!inventario.hayDisponible(varianteId, cantidad)) {
+        const existencias = inventario.existencias(varianteId);
+        const quedan = existencias === undefined ? 0 : disponible(existencias);
+        throw new ErrorCarrito(`No hay stock suficiente de "${nombre}": pides ${cantidad}, quedan ${quedan}`);
+    }
+}
+
+/** Busca la variante en el catálogo y devuelve el nombre de su producto. Lanza ErrorCarrito si no existe. */
+function nombreDeVariante(catalogo: Producto[], varianteId: number): string {
+    const encontrada = buscarVariante(catalogo, varianteId);
+    if (encontrada === undefined) {
+        throw new ErrorCarrito(`La variante ${varianteId} no existe`);
+    }
+    return encontrada.producto.nombre;
+}
+
+// Añade unidades de una variante al carrito si la cantidad es válida, la variante existe
 // y hay stock para lo que ya había más lo nuevo. Si no, lanza un ErrorCarrito.
-export function anadirSeguro(catalogo: Producto[], carrito: Carrito, productoId: number, cantidad: number): Carrito {
-    // a) la cantidad no es un número entero mayor que 0
+export function anadirSeguro(catalogo: Producto[], inventario: Inventario, carrito: Carrito, varianteId: number, cantidad: number): Carrito {
     if (!Number.isInteger(cantidad) || cantidad <= 0) {
         throw new ErrorCarrito(`La cantidad debe ser un número entero mayor que 0 (recibido: ${cantidad})`);
     }
 
-    // b) el producto no existe en el catálogo
-    const producto = buscarPorId(catalogo, productoId);
-    if (producto === undefined) {
-        throw new ErrorCarrito(`El producto ${productoId} no existe`);
-    }
+    const nombre = nombreDeVariante(catalogo, varianteId);
+    const yaEnCarrito = carrito.find(linea => linea.varianteId === varianteId)?.cantidad ?? 0;
+    exigirDisponible(inventario, varianteId, nombre, yaEnCarrito + cantidad);
 
-    // c) no hay stock suficiente
-    const productoCesta = carrito.find(c => c.productoId === productoId);
-    const yaEnCesta = productoCesta?.cantidad ?? 0;
-    const total = yaEnCesta + cantidad;
-    if (total > producto.stock) {
-        throw new ErrorCarrito(`No hay stock suficiente de ${producto.nombre}`);
-    }
-
-    // si todo es correcto se añade
-    return anadir(carrito, productoId, cantidad);
+    return anadir(carrito, varianteId, cantidad);
 }
 
-// Sustituye la cantidad de un producto del carrito (0 lo quita) si la cantidad es válida,
-// el producto existe y hay stock para la cantidad nueva. Si no, lanza un ErrorCarrito.
-export function cambiarCantidadSeguro(catalogo: Producto[], carrito: Carrito, productoId: number, cantidad: number): Carrito {
-    // a) cantidad: entero, y aquí 0 SÍ vale
+// Sustituye la cantidad de una variante del carrito (0 la quita) si la cantidad es válida,
+// la variante existe y hay stock para la cantidad nueva. Si no, lanza un ErrorCarrito.
+export function cambiarCantidadSeguro(catalogo: Producto[], inventario: Inventario, carrito: Carrito, varianteId: number, cantidad: number): Carrito {
     if (!Number.isInteger(cantidad) || cantidad < 0) {
         throw new ErrorCarrito(`La cantidad debe ser un número entero mayor o igual que 0 (recibido: ${cantidad})`);
     }
 
-    // b) el producto existe en el catálogo
-    const producto = buscarPorId(catalogo, productoId);
-    if (producto === undefined) {
-        throw new ErrorCarrito(`El producto ${productoId} no existe en el catálogo`);
+    const nombre = nombreDeVariante(catalogo, varianteId);
+    if (cantidad > 0) {
+        exigirDisponible(inventario, varianteId, nombre, cantidad);
     }
 
-    // c) stock: si vamos a dejar unidades, no pueden pasar del stock
-    if (cantidad > producto.stock) {
-        throw new ErrorCarrito(`No hay stock suficiente de "${producto.nombre}": pides ${cantidad}, quedan ${producto.stock}`);
-    }
-
-    // todo correcto → delegamos en cambiarCantidad (0 quita la línea, no es error)
-    return cambiarCantidad(carrito, productoId, cantidad);
+    return cambiarCantidad(carrito, varianteId, cantidad);
 }

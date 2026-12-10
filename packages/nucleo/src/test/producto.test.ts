@@ -1,0 +1,80 @@
+import { describe, it, expect } from "vitest";
+import { describirVariante, EsquemaNuevoProducto, type Producto } from "../producto.ts";
+
+const camiseta = {
+    nombre: "Camiseta",
+    categoria: "camisetas",
+    opciones: [
+        { nombre: "Talla", valores: ["S", "M"] },
+        { nombre: "Color", valores: ["Negro"] },
+    ],
+};
+
+function errores(variantes: { sku: string; precio: number; opciones: Record<string, string> }[]): string[] {
+    const resultado = EsquemaNuevoProducto.safeParse({ ...camiseta, variantes });
+    return resultado.success ? [] : resultado.error.issues.map(issue => `${issue.path.join(".")}: ${issue.message}`);
+}
+
+describe("EsquemaNuevoProducto", () => {
+    it("acepta variantes con un valor del menú para cada opción, en cualquier orden", () => {
+        expect(errores([
+            { sku: "CAM-S", precio: 1990, opciones: { Talla: "S", Color: "Negro" } },
+            { sku: "CAM-M", precio: 1990, opciones: { Color: "Negro", Talla: "M" } },
+        ])).toEqual([]);
+    });
+
+    it("pasa el SKU a mayúsculas y le quita los espacios de los bordes", () => {
+        const resultado = EsquemaNuevoProducto.parse({
+            ...camiseta,
+            variantes: [{ sku: " cam-s ", precio: 1990, opciones: { Talla: "S", Color: "Negro" } }],
+        });
+
+        expect(resultado.variantes[0]?.sku).toBe("CAM-S");
+    });
+
+    it("acepta un producto sin opciones con una sola variante", () => {
+        const resultado = EsquemaNuevoProducto.safeParse({
+            nombre: "Póster",
+            categoria: "gorras",
+            opciones: [],
+            variantes: [{ sku: "POS", precio: 1500, opciones: {} }],
+        });
+
+        expect(resultado.success).toBe(true);
+    });
+
+    it("rechaza un valor que no está en la opción", () => {
+        expect(errores([{ sku: "CAM-XL", precio: 1990, opciones: { Talla: "XL", Color: "Negro" } }]))
+            .toEqual(["variantes.0.opciones: XL no es un valor de Talla"]);
+    });
+
+    it("rechaza una opción que el producto no tiene", () => {
+        expect(errores([{ sku: "CAM-S", precio: 1990, opciones: { Talla: "S", Color: "Negro", Manga: "Larga" } }]))
+            .toEqual(["variantes.0.opciones: el producto no tiene la opción Manga"]);
+    });
+
+    it("rechaza una variante a la que le falta una opción", () => {
+        expect(errores([{ sku: "CAM-S", precio: 1990, opciones: { Talla: "S" } }]))
+            .toEqual(["variantes.0.opciones: falta un valor para Color"]);
+    });
+
+    it("rechaza dos variantes con la misma combinación aunque cambie el orden", () => {
+        expect(errores([
+            { sku: "CAM-S", precio: 1990, opciones: { Talla: "S", Color: "Negro" } },
+            { sku: "CAM-S2", precio: 1990, opciones: { Color: "Negro", Talla: "S" } },
+        ])).toEqual(["variantes.1.opciones: otra variante ya tiene esta combinación"]);
+    });
+});
+
+describe("describirVariante", () => {
+    it("une los valores en el orden de las opciones del producto", () => {
+        const producto: Producto = {
+            id: 1,
+            ...camiseta,
+            categoria: "camisetas",
+            variantes: [{ id: 1, sku: "CAM-S", precio: 1990, opciones: { Color: "Negro", Talla: "S" } }],
+        };
+
+        expect(describirVariante(producto, producto.variantes[0]!)).toBe("S / Negro");
+    });
+});
