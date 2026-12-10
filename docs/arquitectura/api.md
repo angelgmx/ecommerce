@@ -2,7 +2,7 @@
 
 - **Estado:** propuesta · [tarea 2.1](../roadmap/fase-2-api.md#21--contrato-de-la-api)
 - **Fase:** 2
-- **Decisiones:** [ADR-0004](../adr/0004-nestjs-para-la-api.md) · [ADR-0007](../adr/0007-validacion-con-zod-en-la-api.md) · [ADR-0011](../adr/0011-inventario.md) · [ADR-0012](../adr/0012-variantes.md)
+- **Decisiones:** [ADR-0004](../adr/0004-nestjs.md) · [ADR-0006](../adr/0006-zod.md) · [ADR-0009](../adr/0009-variantes.md) · [ADR-0010](../adr/0010-inventario.md)
 
 Qué ofrece la API y cómo responde. Este documento fija el diseño; la implementación lo sigue.
 ## Convenciones
@@ -104,13 +104,13 @@ Los parámetros con `?` son opcionales. Los de ruta van entre llaves en la propi
 - **Listar (RF-01):** `orden` acepta `precio` y `-precio`; sin él, por `id`. A igual precio, desempata por `id`.
 - **Consultar (RF-02):** devuelve el producto. El `id` con formato no válido responde `400`; si no existe, `404`.
 - **Stock:** el campo `stock` de un producto son sus unidades **disponibles**. Lo gestiona el [inventario](#inventario): crear un producto registra un movimiento `alta`, y editar `stock` registra un `recuento`.
-- **Crear (RF-03):** el `id` lo asigna el sistema. `nombre` no puede estar vacío; `precio` es un entero en céntimos mayor que 0; `stock`, un entero mayor o igual que 0; `categoria`, una de `camisetas`, `pantalones`, `zapatillas`, `gorras` o `sudaderas`. Hasta la fase 3 se permiten duplicados ([ADR-0009](../adr/0009-sku-unico-por-producto.md)).
+- **Crear (RF-03):** el `id` lo asigna el sistema. `nombre` no puede estar vacío; `precio` es un entero en céntimos mayor que 0; `stock`, un entero mayor o igual que 0; `categoria`, una de `camisetas`, `pantalones`, `zapatillas`, `gorras` o `sudaderas`. Hasta la fase 3 se permiten duplicados ([ADR-0009](../adr/0009-variantes.md)).
 - **Editar (RF-04):** cambia solo los campos enviados, con las mismas reglas que al crear. Un cuerpo vacío responde `400`.
 - **Retirar (RF-05):** borra el producto del catálogo. Los carritos que lo tenían no lo suman en el total, y el checkout los rechaza.
 
 ## Inventario
 
-Las existencias y los movimientos de cada producto ([ADR-0011](../adr/0011-inventario.md)). Las existencias se devuelven como `{ productoId, cantidad, reservada, disponible }`; `reservada` vale `0` hasta la fase 5.
+Las existencias y los movimientos de cada producto ([ADR-0010](../adr/0010-inventario.md)). Las existencias se devuelven como `{ productoId, cantidad, reservada, disponible }`; `reservada` vale `0` hasta la fase 5.
 
 - **Consultar (RF-12):** devuelve las existencias del producto. Si el producto no existe, `404`.
 - **Registrar un movimiento (RF-13):** `motivo` es `reposicion`, `devolucion`, `merma` o `recuento`; `alta` lo registra solo el sistema al crear el producto. `cantidad` es un entero: las unidades que entran o salen, mayor que 0, o en un `recuento` las unidades contadas, mayor o igual que 0. Nunca lleva signo: el motivo decide si suma o resta. `nota` es texto opcional de hasta 200 caracteres. `referencia` es el identificador opcional del sistema que lo envía (hasta 100 caracteres): si ya se registró para ese producto, devuelve `200` con el movimiento original y no lo aplica otra vez. Si el movimiento dejaría la cantidad por debajo de lo reservado, `409`. Devuelve el movimiento creado y las existencias resultantes.

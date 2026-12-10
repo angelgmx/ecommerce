@@ -31,7 +31,7 @@ pnpm test
 ## Criterios de un cambio
 
 - El núcleo no importa nada de infraestructura (NestJS, base de datos, HTTP).
-- Ninguna función del núcleo modifica lo que recibe ([ADR-0003](docs/adr/0003-estado-inmutable-en-el-nucleo.md)).
+- Ninguna función del núcleo modifica lo que recibe ([ADR-0003](docs/adr/0003-datos-inmutables.md)).
 - Los importes van en céntimos enteros.
 - Todo dato externo se valida en la frontera con Zod.
 - Cada comportamiento nuevo llega con tests, incluidos sus casos de error.

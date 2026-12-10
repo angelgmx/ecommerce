@@ -2,7 +2,7 @@
 
 - **Estado:** pendiente
 - **Fase:** [3 · Persistencia](../roadmap/fase-3-persistencia.md)
-- **Decisiones:** [ADR-0005](../adr/0005-postgresql-como-base-de-datos.md) · ORM (pendiente)
+- **Decisiones:** [ADR-0005](../adr/0005-postgresql.md) · ORM (pendiente)
 
 ## Diagrama entidad-relación
 

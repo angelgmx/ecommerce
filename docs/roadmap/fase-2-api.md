@@ -3,7 +3,7 @@
 - **Estado:** en curso
 - **Fechas:** 24 nov – 4 dic 2026
 - **Versión al cerrar:** `v0.2.0`
-- **Decisiones:** [ADR-0004 NestJS](../adr/0004-nestjs-para-la-api.md) · [ADR-0007 Zod en la API](../adr/0007-validacion-con-zod-en-la-api.md) · [ADR-0008 Monorepo](../adr/0008-monorepo-con-pnpm-workspaces.md)
+- **Decisiones:** [ADR-0004 NestJS](../adr/0004-nestjs.md) · [ADR-0006 Zod](../adr/0006-zod.md) · [ADR-0007 Monorepo](../adr/0007-monorepo.md) · [ADR-0008 Monolito modular](../adr/0008-monolito-modular.md)
 
 ## Objetivo
 
@@ -33,7 +33,7 @@
 | --- | --- | --- |
 | **RF-01** | Listar el catálogo | Filtrable por categoría y ordenable por precio. Sin resultados no es un error: lista vacía. |
 | **RF-02** | Consultar un producto | Si no existe, se indica claramente. |
-| **RF-03** | Crear un producto | Las reglas de [ADR-0006](../adr/0006-el-producto-sale-del-esquema-de-zod.md). El identificador lo asigna el sistema; los campos desconocidos se descartan. Se devuelven todos los fallos a la vez. |
+| **RF-03** | Crear un producto | Las reglas de [ADR-0006](../adr/0006-zod.md). El identificador lo asigna el sistema; los campos desconocidos se descartan. Se devuelven todos los fallos a la vez. |
 | **RF-04** | Editar un producto | Edición parcial: solo cambian los campos enviados, que cumplen las mismas reglas que al crear. El identificador no se puede cambiar. |
 | **RF-05** | Retirar un producto | Retirar uno que no existe se indica claramente. Los carritos que lo contengan dejan de sumarlo. |
 | **RF-06** | Crear un carrito | Empieza vacío. Quien lo crea recibe un identificador para usarlo después. |
@@ -50,7 +50,7 @@
 
 | ID         | Requisito                                                                                                                                                                     |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **RNF-01** | Toda entrada (cuerpo, parámetros de ruta y *query*) se valida antes de llegar a la lógica, con los esquemas de Zod ([ADR-0007](../adr/0007-validacion-con-zod-en-la-api.md)). |
+| **RNF-01** | Toda entrada (cuerpo, parámetros de ruta y *query*) se valida antes de llegar a la lógica, con los esquemas de Zod ([ADR-0006](../adr/0006-zod.md)). |
 | **RNF-02** | Todas las respuestas de error comparten un formato y nunca exponen trazas internas.                                                                                           |
 | **RNF-03** | Cada error del dominio se traduce a un código HTTP por su clase, en un único punto.                                                                                           |
 | **RNF-04** | La API está documentada con OpenAPI y se puede probar desde `/docs`.                                                                                                          |
@@ -81,21 +81,21 @@ Cada tarea se desarrolla en su propia rama y entra en `main` mediante pull reque
 
 **Entregable:** [`docs/arquitectura/api.md`](../arquitectura/api.md) con, para cada requisito, método, ruta, cuerpo de entrada, respuesta, códigos de estado y ejemplos. Incluye el formato común de error y la tabla que relaciona cada error del dominio con su código HTTP.
 
-- [x] Cubre RF-01 a RF-11 (RF-12 a RF-14, del inventario, añadidos con el [ADR-0011](../adr/0011-inventario.md)).
+- [x] Cubre RF-01 a RF-11 (RF-12 a RF-14, del inventario, añadidos con el [ADR-0010](../adr/0010-inventario.md)).
 - [x] Los recursos se nombran como sustantivos en plural y en el idioma del dominio.
 - [x] Cada operación indica todos sus posibles códigos de estado.
 - [x] `ErrorCarrito`, `CuponNoValido`, `ProductoNoEncontrado` y los errores de validación tienen un código asignado y justificado.
 
 ### 2.2 · Monorepo
 
-> Separar el núcleo y la API en paquetes ([ADR-0008](../adr/0008-monorepo-con-pnpm-workspaces.md)).
+> Separar el núcleo y la API en paquetes ([ADR-0007](../adr/0007-monorepo.md)).
 
 **Entregable:** el núcleo en `packages/nucleo` como `@openecommerce/nucleo`, un proyecto NestJS en `apps/api` como `@openecommerce/api`, y scripts en la raíz que ejecutan `check` y `test` en todos los paquetes. Documentado en [`monorepo.md`](../arquitectura/monorepo.md).
 
 - [x] El historial de los ficheros del núcleo se conserva (`git mv`).
 - [x] `pnpm test` en la raíz ejecuta los tests del núcleo y de la API.
 - [x] La API importa el núcleo por nombre de paquete y arranca con `pnpm --filter @openecommerce/api start:dev`.
-- [x] El ADR-0008 pasa a `aceptada`.
+- [x] El ADR-0007 pasa a `aceptada`.
 
 ### 2.3 · Catálogo: lectura
 
@@ -127,7 +127,7 @@ Cada tarea se desarrolla en su propia rama y entra en `main` mediante pull reque
 
 - [ ] Las reglas de stock, cantidad y cupones las aplica el núcleo (`carrito-seguro.ts`, `descuentos.ts`); el servicio solo orquesta.
 - [ ] `productos` exporta lo que `carritos` necesita, y nada más.
-- [ ] ADR-0013 escrito y aceptado.
+- [ ] ADR-0012 escrito y aceptado.
 
 ### 2.7 · Configuración y documentación
 

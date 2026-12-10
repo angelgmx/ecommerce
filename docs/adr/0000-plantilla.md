@@ -1,31 +1,32 @@
-# ADR-NNNN: Título en forma de decisión
+# ADR-NNNN: Título corto
 
-- **Estado:** propuesta | aceptada | sustituida por ADR-NNNN | descartada
-- **Fecha:** AAAA-MM-DD
-- **Fase:** N
+**Estado:** propuesta · **Fecha:** AAAA-MM-DD · **Fase:** N
 
-> Resumen de la decisión en una o dos frases.
+**En una frase:** qué decidimos.
 
-## Contexto
+## El problema
 
-Qué problema hay, qué lo hace difícil y qué restricciones existen. Sin la solución todavía.
+Qué pasa y por qué hay que decidir ahora. Tres a cinco líneas, sin hablar todavía de la solución.
 
-## Opciones consideradas
+## Opciones
 
 | Opción | A favor | En contra |
 | --- | --- | --- |
-| | | |
+| **La elegida, en negrita** | | |
+| Otra | | |
 
-## Decisión
+## Qué decidimos
 
-La opción elegida y las reglas concretas que se derivan de ella.
+La opción elegida en una línea y, si hace falta, sus reglas numeradas.
 
-## Consecuencias
+1.
+2.
 
-**Positivas:**
+## Qué ganamos y qué perdemos
 
-**Negativas:**
+- ✅ Lo que mejora.
+- ⚠️ Lo que cuesta o se pierde.
 
-## Implementación
+## En el código
 
-Dónde se aplica en el código.
+Dónde se aplica, o qué falta por hacer. Si no hay nada que decir, se quita este apartado.

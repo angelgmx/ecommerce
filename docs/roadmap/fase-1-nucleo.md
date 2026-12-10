@@ -2,7 +2,7 @@
 
 - **Estado:** completada
 - **Fechas:** 5 – 17 nov 2026
-- **Decisiones:** [ADR-0002](../adr/0002-un-inquilino-por-instalacion.md) · [ADR-0003](../adr/0003-estado-inmutable-en-el-nucleo.md) · [ADR-0006](../adr/0006-el-producto-sale-del-esquema-de-zod.md)
+- **Decisiones:** [ADR-0002](../adr/0002-una-tienda-por-instalacion.md) · [ADR-0003](../adr/0003-datos-inmutables.md) · [ADR-0006](../adr/0006-zod.md)
 
 ## Objetivo
 
@@ -59,7 +59,7 @@
 
 - El stock no se descuenta al hacer checkout: requiere transacciones ([fase 5](fase-5-pedidos.md)).
 - Los cupones no tienen caducidad ni límite de usos: se añadirán cuando se gestionen desde la base de datos.
-- SKU como referencia de negocio del producto ([ADR-0006](../adr/0006-el-producto-sale-del-esquema-de-zod.md)).
+- SKU como referencia de negocio del producto ([ADR-0009](../adr/0009-variantes.md)).
 
 ---
 

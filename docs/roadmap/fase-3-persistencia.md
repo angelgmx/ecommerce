@@ -3,7 +3,7 @@
 - **Estado:** pendiente
 - **Fechas:** 7 – 21 dic 2026
 - **Versión al cerrar:** `v0.3.0`
-- **Decisiones:** [ADR-0005 PostgreSQL](../adr/0005-postgresql-como-base-de-datos.md) · ADR previsto: elección de ORM
+- **Decisiones:** [ADR-0005 PostgreSQL](../adr/0005-postgresql.md) · ADR previsto: elección de ORM
 
 ## Objetivo
 

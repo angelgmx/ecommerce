@@ -2,7 +2,7 @@
 
 - **Estado:** completada
 - **Fechas:** 29 oct – 4 nov 2026
-- **Decisiones:** [ADR-0001 Licencia MIT](../adr/0001-licencia-mit.md)
+- **Decisiones:** [ADR-0001 Licencia MIT](../adr/0001-licencia.md)
 
 ## Objetivo
 
