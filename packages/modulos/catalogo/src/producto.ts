@@ -2,9 +2,7 @@
  * Modelo de producto de la tienda.
  * Los precios se guardan en céntimos (enteros) para evitar errores de redondeo.
  */
-import { treeifyError, z } from "zod";
-
-export const EsquemaCategoria = z.enum(["camisetas", "pantalones", "zapatillas", "gorras", "sudaderas"]);
+import { z } from "zod";
 
 /** Una opción del producto y los valores que admite: { nombre: "Talla", valores: ["S", "M", "L"] }. */
 export const EsquemaOpcion = z.object({
@@ -72,7 +70,7 @@ const CamposProducto = z.object({
     id: z.number().int().positive(),
     nombre: z.string().min(1),
     descripcion: z.string().trim().min(1).optional(),
-    categoria: EsquemaCategoria,
+    categoriaId: z.number().int().positive(),
     opciones: z.array(EsquemaOpcion).max(3),
     variantes: z.array(EsquemaVariante).min(1).max(100),
 });
@@ -91,7 +89,6 @@ type SoloLectura<T> = T extends (infer Elemento)[]
       ? { readonly [Clave in keyof T]: SoloLectura<T[Clave]> }
       : T;
 
-export type Categoria = z.infer<typeof EsquemaCategoria>;
 export type Opcion = SoloLectura<z.infer<typeof EsquemaOpcion>>;
 export type Variante = SoloLectura<z.infer<typeof EsquemaVariante>>;
 export type Producto = SoloLectura<z.infer<typeof EsquemaProducto>>;

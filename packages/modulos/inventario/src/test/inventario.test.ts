@@ -77,6 +77,7 @@ describe("EsquemaNuevoMovimiento", () => {
 
     it("no deja registrar un alta desde fuera", () => {
         expect(EsquemaNuevoMovimiento.safeParse({ motivo: "alta", cantidad: 5 }).success).toBe(false);
+        expect(EsquemaNuevoMovimiento.safeParse({ motivo: "retirada", cantidad: 5 }).success).toBe(false);
     });
 
     it("rechaza notas de más de 200 caracteres", () => {
@@ -156,13 +157,36 @@ describe("InventarioEnMemoria", () => {
         expect(inventario.hayDisponible(9, 1)).toBe(false);
     });
 
-    it("al retirar una variante borra sus existencias y su historial", () => {
+    it("al retirar deja la variante a 0 con un movimiento y conserva el historial", () => {
         const inventario = nuevoInventario();
         inventario.darDeAlta(1, 3);
+        inventario.registrar(1, { motivo: "merma", cantidad: 1 });
 
+        const retirada = inventario.retirar(1, "fin de temporada");
+
+        expect(retirada).toMatchObject({ motivo: "retirada", variacion: -2, cantidadResultante: 0, nota: "fin de temporada" });
+        expect(inventario.existencias(1)).toEqual({ varianteId: 1, cantidad: 0, reservada: 0 });
+        expect(inventario.movimientos(1).map(m => m.motivo)).toEqual(["retirada", "merma", "alta"]);
+    });
+
+    it("al retirar sin stock no registra ningún movimiento", () => {
+        const inventario = nuevoInventario();
+        inventario.darDeAlta(1, 0);
+
+        expect(inventario.retirar(1)).toBeUndefined();
+        expect(inventario.retirar(9)).toBeUndefined();
+        expect(inventario.movimientos(1)).toHaveLength(1);
+    });
+
+    it("la suma de los movimientos es siempre la cantidad, también después de retirar", () => {
+        const inventario = nuevoInventario();
+        inventario.darDeAlta(1, 10);
+        inventario.registrar(1, { motivo: "merma", cantidad: 3 });
+        inventario.registrar(1, { motivo: "recuento", cantidad: 9 });
+        inventario.registrar(1, { motivo: "reposicion", cantidad: 4 });
         inventario.retirar(1);
 
-        expect(inventario.existencias(1)).toBeUndefined();
-        expect(inventario.movimientos(1)).toEqual([]);
+        const suma = inventario.movimientos(1).reduce((total, m) => total + m.variacion, 0);
+        expect(suma).toBe(inventario.existencias(1)?.cantidad);
     });
 });

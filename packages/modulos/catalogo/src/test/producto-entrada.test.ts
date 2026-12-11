@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { leerNuevoProducto } from "../producto-entrada.ts";
 
 const variante = { sku: "GOR-1", precio: 1500, opciones: {} };
-const gorra = { nombre: "Gorra", categoria: "gorras", opciones: [], variantes: [variante] };
+const gorra = { nombre: "Gorra", categoriaId: 4, opciones: [], variantes: [variante] };
 
 describe("leerNuevoProducto", () => {
     describe("acepta", () => {
@@ -60,7 +60,7 @@ describe("leerNuevoProducto", () => {
         it.each([
             ["nombre vacío", { nombre: "" }, "nombre"],
             ["nombre que es un número", { nombre: 123 }, "nombre"],
-            ["categoría que no es de la tienda", { categoria: "juguetes" }, "categoria"],
+            ["categoría que no es un id", { categoriaId: "juguetes" }, "categoriaId"],
             ["sin variantes", { variantes: [] }, "variantes"],
         ])("%s", (_, cambio, campo) => {
             const resultado = leerNuevoProducto(JSON.stringify({ ...gorra, ...cambio }));

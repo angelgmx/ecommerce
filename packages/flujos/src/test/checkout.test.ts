@@ -7,8 +7,8 @@ import { ErrorCarrito } from "../carrito-seguro.ts";
 import { inventarioCon } from "./ayudas-de-prueba.ts";
 
 const productos = [
-    productoSimple(1, "Camiseta", "camisetas", 1990),
-    productoSimple(2, "Gorra", "gorras", 999),
+    productoSimple(1, "Camiseta", 1990),
+    productoSimple(2, "Gorra", 999),
 ];
 const inventario = inventarioCon({ 1: 10, 2: 2 });
 
@@ -38,7 +38,7 @@ describe("checkout", () => {
         const camiseta: Producto = {
             id: 3,
             nombre: "Camiseta",
-            categoria: "camisetas",
+            categoriaId: 1,
             opciones: [
                 { nombre: "Talla", valores: ["M"] },
                 { nombre: "Color", valores: ["Negro"] },

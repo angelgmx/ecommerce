@@ -8,6 +8,9 @@ Cambios relevantes de cada versión. Formato basado en [Keep a Changelog](https:
 
 - Documentación técnica en `docs/`: arquitectura, hoja de ruta por fases y registro de decisiones (ADR).
 - API con NestJS en `apps/api`, que usa el núcleo como paquete.
+- Categorías como datos de la tienda, en árbol: crear, renombrar, mover y borrar, y el filtro incluye las subcategorías.
+- Cupones como datos de la tienda: se crean, se pausan y pueden tener caducidad e importe mínimo.
+- Flujo `retirarProducto`, que conserva el historial del inventario y una referencia de cada variante ([ADR-0011](docs/adr/0011-productos-retirados.md)).
 
 ### Cambiado
 
@@ -16,6 +19,8 @@ Cambios relevantes de cada versión. Formato basado en [Keep a Changelog](https:
 - Los cupones salen de `producto.ts` a su propio módulo, `promociones.ts`.
 - `packages/nucleo` se divide en un paquete por módulo (`catalogo`, `inventario`, `carritos`, `pedidos`, `promociones`), más `flujos` y `compartido` ([ADR-0008](docs/adr/0008-monolito-modular.md)). `checkout` pasa de `pedido.ts` a `flujos`.
 - Los ADR se consolidan en diez, con una plantilla más sencilla.
+- El producto guarda `categoriaId` en vez de una categoría de una lista fija.
+- Retirar una variante ya no borra sus existencias ni sus movimientos: un movimiento `retirada` las deja a 0.
 
 ## [0.1.0] - 2026-11-17
 

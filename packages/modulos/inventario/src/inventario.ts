@@ -6,10 +6,10 @@
 
 import { z } from "zod";
 
-/** Motivos que puede registrar una persona o una integración. `alta` solo lo registra el sistema. */
+/** Motivos que puede registrar una persona o una integración. `alta` y `retirada` solo los registra el sistema. */
 export const MOTIVOS_MANUALES = ["reposicion", "devolucion", "merma", "recuento"] as const;
 
-export const EsquemaMotivo = z.enum(["alta", ...MOTIVOS_MANUALES]);
+export const EsquemaMotivo = z.enum(["alta", "retirada", ...MOTIVOS_MANUALES]);
 
 /**
  * Lo que llega de fuera para registrar un movimiento.
@@ -31,7 +31,7 @@ export const EsquemaNuevoMovimiento = z
 
 export type Motivo = z.infer<typeof EsquemaMotivo>;
 export type NuevoMovimiento = z.infer<typeof EsquemaNuevoMovimiento>;
-/** Como NuevoMovimiento, pero admite también `alta`, que solo registra el sistema. */
+/** Como NuevoMovimiento, pero admite también los motivos que solo registra el sistema. */
 type EntradaMovimiento = Omit<NuevoMovimiento, "motivo"> & { motivo: Motivo };
 
 export type Existencias = {
@@ -84,6 +84,8 @@ export function variacion(cantidadActual: number, motivo: Motivo, cantidad: numb
             return cantidad;
         case "merma":
             return -cantidad;
+        case "retirada":
+            return -cantidadActual;
         case "alta":
         case "recuento":
             return cantidad - cantidadActual;
@@ -118,8 +120,11 @@ export interface Inventario {
     registrar(varianteId: number, entrada: NuevoMovimiento): Movimiento;
     /** Comprueba que hay unidades disponibles para vender. */
     hayDisponible(varianteId: number, cantidad: number): boolean;
-    /** Borra las existencias y el historial de una variante retirada. */
-    retirar(varianteId: number): void;
+    /**
+     * Deja a 0 una variante retirada con un movimiento `retirada`, sin borrar nada (ADR-0011).
+     * Devuelve undefined si no había stock que retirar: ninguna cantidad cambia sin movimiento.
+     */
+    retirar(varianteId: number, nota?: string): Movimiento | undefined;
 }
 
 /** Inventario mientras no hay base de datos. El reloj se inyecta para que los tests controlen la fecha. */
@@ -172,9 +177,12 @@ export class InventarioEnMemoria implements Inventario {
         return actuales !== undefined && disponible(actuales) >= cantidad;
     }
 
-    retirar(varianteId: number): void {
-        this.porProducto.delete(varianteId);
-        this.historial.delete(varianteId);
+    retirar(varianteId: number, nota?: string): Movimiento | undefined {
+        const actuales = this.porProducto.get(varianteId);
+        if (actuales === undefined || actuales.cantidad === 0) {
+            return undefined;
+        }
+        return this.anotar(actuales, { motivo: "retirada", cantidad: 0, nota });
     }
 
     private anotar(actuales: Existencias, entrada: EntradaMovimiento): Movimiento {

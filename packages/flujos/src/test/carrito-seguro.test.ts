@@ -5,8 +5,8 @@ import { productoSimple } from "@openecommerce/catalogo/pruebas";
 import { inventarioCon } from "./ayudas-de-prueba.ts";
 
 const productos = [
-    productoSimple(1, "Camiseta", "camisetas", 1990),
-    productoSimple(2, "Zapatillas", "zapatillas", 5990),
+    productoSimple(1, "Camiseta", 1990),
+    productoSimple(2, "Zapatillas", 5990),
 ];
 const inventario = inventarioCon({ 1: 10, 2: 3 });
 

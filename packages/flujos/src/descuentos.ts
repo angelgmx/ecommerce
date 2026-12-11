@@ -5,7 +5,7 @@
 
 import { buscarVariante, type Producto } from "@openecommerce/catalogo";
 import type { Carrito } from "@openecommerce/carritos";
-import { aplicarCupon } from "@openecommerce/promociones";
+import { aplicarCupon, type Cupon } from "@openecommerce/promociones";
 
 // Si una línea apunta a una variante que ya no está en el catálogo, no suma nada.
 export function subtotal(catalogo: Producto[], carrito: Carrito): number {
@@ -19,9 +19,9 @@ export function subtotal(catalogo: Producto[], carrito: Carrito): number {
 }
 
 /**
- * Subtotal del carrito con el cupón aplicado.
- * Lanza CuponNoValido si el código no existe. Nunca devuelve un total negativo.
+ * Subtotal del carrito con el cupón aplicado. `ahora` decide si el cupón ha caducado.
+ * Lanza CuponNoValido si el cupón no vale. Nunca devuelve un total negativo.
  */
-export function totalConCupon(catalogo: Producto[], carrito: Carrito, codigo: string): number {
-    return aplicarCupon(subtotal(catalogo, carrito), codigo);
+export function totalConCupon(catalogo: Producto[], carrito: Carrito, cupones: readonly Cupon[], codigo: string, ahora: Date): number {
+    return aplicarCupon(cupones, subtotal(catalogo, carrito), codigo, ahora);
 }

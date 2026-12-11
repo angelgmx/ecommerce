@@ -20,7 +20,8 @@
     "@openecommerce/inventario": "workspace:*",
     "@openecommerce/carritos": "workspace:*",
     "@openecommerce/pedidos": "workspace:*",
-    "@openecommerce/promociones": "workspace:*"
+    "@openecommerce/promociones": "workspace:*",
+    "@openecommerce/compartido": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",

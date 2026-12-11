@@ -42,12 +42,12 @@ Un paquete por módulo ([ADR-0008](../adr/0008-monolito-modular.md)). Un módulo
 
 | Paquete | Archivos | Responsabilidad |
 | --- | --- | --- |
-| `catalogo` | `producto.ts`, `producto-entrada.ts`, `catalogo.ts`, `catalogo-remoto.ts` | Esquema del producto y sus variantes, entrada desde JSON y consultas: buscar, filtrar y ordenar |
-| `inventario` | `inventario.ts` | Existencias de cada variante y movimientos que las explican |
+| `catalogo` | `producto.ts`, `producto-entrada.ts`, `catalogo.ts`, `catalogo-remoto.ts`, `categorias.ts`, `referencias.ts` | Producto y variantes, entrada desde JSON, consultas, alta de productos, árbol de categorías y referencias de variantes que nunca se borran |
+| `inventario` | `inventario.ts` | Existencias de cada variante y movimientos que las explican, también al retirarla |
 | `carritos` | `carrito.ts` | Añadir, quitar y cambiar cantidad, sin estado mutable |
 | `pedidos` | `pedido.ts` | El pedido y su ciclo de vida: `pendiente → pagado → enviado` |
-| `promociones` | `promociones.ts` | Cupones: buscarlos por código y aplicarlos a un importe |
-| `flujos` | `carrito-seguro.ts`, `descuentos.ts`, `checkout.ts` | Carrito con comprobación de stock, subtotal y total con cupón, y del carrito al pedido |
+| `promociones` | `promociones.ts` | Cupones que crea la tienda: pausarlos, comprobar caducidad e importe mínimo y aplicarlos |
+| `flujos` | `carrito-seguro.ts`, `descuentos.ts`, `checkout.ts`, `retirar-producto.ts` | Carrito con comprobación de stock, subtotal y total con cupón, del carrito al pedido y retirar un producto |
 | `compartido` | `repositorio.ts` | Contrato `Repositorio<T>` y su implementación en memoria |
 
 ## Flujo de una compra

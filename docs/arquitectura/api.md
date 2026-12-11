@@ -54,12 +54,15 @@ Cada error de los módulos y los flujos se traduce a un código HTTP en un solo 
 | Error                                 | `codigo`                 | HTTP  | Cuándo                                                                                | Por qué ese código                                                                                |
 | ------------------------------------- | ------------------------ | ----- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Validación de Zod                     | `VALIDACION_FALLIDA`     | `400` | Falta un campo o un valor no cumple el esquema                                        | La petición está mal formada; repetirla igual fallará siempre                                     |
-| `CuponNoValido`                       | `CUPON_NO_VALIDO`        | `400` | El cupón de la query no existe                                                        | Es un valor no válido de la petición, como un `orden` desconocido; no es el recurso de la ruta    |
+| `CuponNoValido`                       | `CUPON_NO_VALIDO`        | `400` | El cupón de la query no existe, está pausado, ha caducado o el subtotal no llega al mínimo; el `motivo` dice cuál | Es un valor no válido de la petición, como un `orden` desconocido; no es el recurso de la ruta    |
 | `ProductoNoEncontrado`                | `PRODUCTO_NO_ENCONTRADO` | `404` | El producto no existe en el catálogo, se pida desde `/productos` o desde un carrito   | Es el mismo hecho en los dos casos: un solo error, del catálogo                                   |
 | `ErrorCarrito` · `CANTIDAD_NO_VALIDA` | `CANTIDAD_NO_VALIDA`     | `400` | La cantidad no es un entero mayor que 0 al añadir, o mayor o igual que 0 al cambiarla | Es un valor incorrecto de la petición; Zod lo para antes y el núcleo lo repite por seguridad      |
 | `ErrorCarrito` · `STOCK_INSUFICIENTE` | `STOCK_INSUFICIENTE`     | `409` | La cantidad del carrito supera el stock                                               | La petición es correcta, pero choca con el estado actual del catálogo; puede funcionar más tarde  |
 | Carrito no encontrado *(API)*         | `CARRITO_NO_ENCONTRADO`  | `404` | El carrito de la ruta no existe                                                       | Es el recurso de la ruta; lo detecta el servicio al buscarlo, porque el núcleo no guarda carritos |
 | `ErrorInventario` · `STOCK_INSUFICIENTE` | `STOCK_INSUFICIENTE` | `409` | Un movimiento dejaría la cantidad por debajo de 0                                     | Mismo hecho que en el carrito: no hay unidades suficientes ahora mismo                            |
+| `ErrorCategoria` · `NO_ENCONTRADA`    | `CATEGORIA_NO_ENCONTRADA` | `404` | La categoría de un producto no existe                                              | Es un dato que la petición nombra y no está                                                       |
+| `SkuOcupado`                          | `SKU_OCUPADO`            | `409` | El SKU ya lo usa otra variante, aunque esté retirada                                  | La petición es correcta, pero choca con lo que ya existe                                          |
+| `ProductoConPedidosPendientes`        | `PEDIDOS_PENDIENTES`     | `409` | Se retira un producto que está en pedidos pagados sin enviar                          | Podrá retirarse cuando se envíen; el cuerpo lista los pedidos                                     |
 
 Todos salen de los módulos o los flujos salvo el marcado *(API)*. `ErrorCarrito` lleva un campo `motivo` con una unión de literales: el filtro lo trata con un `switch` y TypeScript avisa si aparece un motivo sin traducir. `ErrorPedido` entra en la tabla en la fase 5.
 
@@ -84,11 +87,11 @@ Los parámetros con `?` son opcionales. Los de ruta van entre llaves en la propi
 
 | RF  | Operación                        | Método   | Ruta                                 | Query                  | Cuerpo                                       | Éxito          | Errores             |
 | --- | -------------------------------- | -------- | ------------------------------------ | ---------------------- | -------------------------------------------- | -------------- | ------------------- |
-| 01  | Listar el catálogo               | `GET`    | `/productos`                         | `categoria?`, `orden?` | —                                            | `200` lista    | `400`               |
+| 01  | Listar el catálogo               | `GET`    | `/productos`                         | `categoriaId?`, `orden?` | —                                            | `200` lista    | `400`               |
 | 02  | Consultar un producto            | `GET`    | `/productos/{id}`                    | —                      | —                                            | `200` producto | `400`, `404`        |
-| 03  | Crear un producto                | `POST`   | `/productos`                         | —                      | `nombre`, `precio`, `stock`, `categoria`     | `201` producto | `400`               |
-| 04  | Editar un producto               | `PATCH`  | `/productos/{id}`                    | —                      | `nombre?`, `precio?`, `stock?`, `categoria?` | `200` producto | `400`, `404`        |
-| 05  | Retirar un producto              | `DELETE` | `/productos/{id}`                    | —                      | —                                            | `204`          | `400`, `404`        |
+| 03  | Crear un producto                | `POST`   | `/productos`                         | —                      | `nombre`, `precio`, `stock`, `categoriaId`   | `201` producto | `400`               |
+| 04  | Editar un producto               | `PATCH`  | `/productos/{id}`                    | —                      | `nombre?`, `precio?`, `stock?`, `categoriaId?` | `200` producto | `400`, `404`        |
+| 05  | Retirar un producto              | `DELETE` | `/productos/{id}`                    | `nota?`                | —                                            | `204`          | `400`, `404`, `409` |
 | 06  | Crear un carrito                 | `POST`   | `/carritos`                          | —                      | —                                            | `201` carrito  | —                   |
 | 07  | Consultar un carrito             | `GET`    | `/carritos/{id}`                     | —                      | —                                            | `200` carrito  | `400`, `404`        |
 | 08  | Añadir un producto al carrito    | `POST`   | `/carritos/{id}/lineas`              | —                      | `productoId`, `cantidad`                     | `201` carrito  | `400`, `404`, `409` |
@@ -101,19 +104,19 @@ Los parámetros con `?` son opcionales. Los de ruta van entre llaves en la propi
 
 ## Productos
 
-- **Listar (RF-01):** `orden` acepta `precio` y `-precio`; sin él, por `id`. A igual precio, desempata por `id`.
+- **Listar (RF-01):** `categoriaId` incluye las subcategorías: «Ropa» devuelve también las camisetas. `orden` acepta `precio` y `-precio`; sin él, por `id`. A igual precio, desempata por `id`.
 - **Consultar (RF-02):** devuelve el producto. El `id` con formato no válido responde `400`; si no existe, `404`.
 - **Stock:** el campo `stock` de un producto son sus unidades **disponibles**. Lo gestiona el [inventario](#inventario): crear un producto registra un movimiento `alta`, y editar `stock` registra un `recuento`.
-- **Crear (RF-03):** el `id` lo asigna el sistema. `nombre` no puede estar vacío; `precio` es un entero en céntimos mayor que 0; `stock`, un entero mayor o igual que 0; `categoria`, una de `camisetas`, `pantalones`, `zapatillas`, `gorras` o `sudaderas`. Hasta la fase 3 se permiten duplicados ([ADR-0009](../adr/0009-variantes.md)).
+- **Crear (RF-03):** el `id` lo asigna el sistema. `nombre` no puede estar vacío; `precio` es un entero en céntimos mayor que 0; `stock`, un entero mayor o igual que 0; `categoriaId`, una categoría que exista; si no, `404`. Un SKU que ya se usó, aunque sea en un producto retirado, responde `409` ([ADR-0011](../adr/0011-productos-retirados.md)).
 - **Editar (RF-04):** cambia solo los campos enviados, con las mismas reglas que al crear. Un cuerpo vacío responde `400`.
-- **Retirar (RF-05):** borra el producto del catálogo. Los carritos que lo tenían no lo suman en el total, y el checkout los rechaza.
+- **Retirar (RF-05):** borra el producto del catálogo; su historial y las referencias de sus variantes se quedan ([ADR-0011](../adr/0011-productos-retirados.md)). El stock que queda sale con un movimiento `retirada`, con la `nota` si llega. Si el producto está en un pedido pagado sin enviar, `409`. Los carritos que lo tenían no lo suman en el total, y el checkout los rechaza.
 
 ## Inventario
 
 Las existencias y los movimientos de cada producto ([ADR-0010](../adr/0010-inventario.md)). Las existencias se devuelven como `{ productoId, cantidad, reservada, disponible }`; `reservada` vale `0` hasta la fase 5.
 
 - **Consultar (RF-12):** devuelve las existencias del producto. Si el producto no existe, `404`.
-- **Registrar un movimiento (RF-13):** `motivo` es `reposicion`, `devolucion`, `merma` o `recuento`; `alta` lo registra solo el sistema al crear el producto. `cantidad` es un entero: las unidades que entran o salen, mayor que 0, o en un `recuento` las unidades contadas, mayor o igual que 0. Nunca lleva signo: el motivo decide si suma o resta. `nota` es texto opcional de hasta 200 caracteres. `referencia` es el identificador opcional del sistema que lo envía (hasta 100 caracteres): si ya se registró para ese producto, devuelve `200` con el movimiento original y no lo aplica otra vez. Si el movimiento dejaría la cantidad por debajo de lo reservado, `409`. Devuelve el movimiento creado y las existencias resultantes.
+- **Registrar un movimiento (RF-13):** `motivo` es `reposicion`, `devolucion`, `merma` o `recuento`; `alta` y `retirada` los registra solo el sistema al crear y al retirar el producto. `cantidad` es un entero: las unidades que entran o salen, mayor que 0, o en un `recuento` las unidades contadas, mayor o igual que 0. Nunca lleva signo: el motivo decide si suma o resta. `nota` es texto opcional de hasta 200 caracteres. `referencia` es el identificador opcional del sistema que lo envía (hasta 100 caracteres): si ya se registró para ese producto, devuelve `200` con el movimiento original y no lo aplica otra vez. Si el movimiento dejaría la cantidad por debajo de lo reservado, `409`. Devuelve el movimiento creado y las existencias resultantes.
 - **Listar los movimientos (RF-14):** del más reciente al más antiguo, sin paginación hasta la fase 5.
 
 Ejemplo: llegan 20 unidades del producto `104`.

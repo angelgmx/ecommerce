@@ -3,7 +3,7 @@ import { describirVariante, EsquemaNuevoProducto, type Producto } from "../produ
 
 const camiseta = {
     nombre: "Camiseta",
-    categoria: "camisetas",
+    categoriaId: 2,
     opciones: [
         { nombre: "Talla", valores: ["S", "M"] },
         { nombre: "Color", valores: ["Negro"] },
@@ -35,7 +35,7 @@ describe("EsquemaNuevoProducto", () => {
     it("acepta un producto sin opciones con una sola variante", () => {
         const resultado = EsquemaNuevoProducto.safeParse({
             nombre: "Póster",
-            categoria: "gorras",
+            categoriaId: 4,
             opciones: [],
             variantes: [{ sku: "POS", precio: 1500, opciones: {} }],
         });
@@ -71,7 +71,7 @@ describe("describirVariante", () => {
         const producto: Producto = {
             id: 1,
             ...camiseta,
-            categoria: "camisetas",
+            categoriaId: 2,
             variantes: [{ id: 1, sku: "CAM-S", precio: 1990, opciones: { Color: "Negro", Talla: "S" } }],
         };
 

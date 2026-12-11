@@ -16,12 +16,12 @@ Un ADR (*Architecture Decision Record*) documenta una decisión difícil de desh
 | [0008](0008-monolito-modular.md) | Monolito modular | 2 | ✅ aceptada |
 | [0009](0009-variantes.md) | Variantes | 2 | ✅ aceptada |
 | [0010](0010-inventario.md) | Inventario | 2 | ✅ aceptada |
+| [0011](0011-productos-retirados.md) | Productos retirados | 2 | ✅ aceptada |
 
 ## Pendientes
 
 | Decisión | Fase |
 | --- | --- |
-| Categorías, cupones y productos retirados como datos de la tienda | 2 |
 | Dónde vive el carrito entre peticiones | 2 |
 | ORM | 3 |
 | Dónde se guarda el token de sesión | 4 |

@@ -46,11 +46,11 @@ Cada módulo es una parte del negocio con un vocabulario propio. Es lo que en di
 
 | Módulo | Datos que posee | Contrato público (ejemplos) | Errores propios | No conoce |
 | --- | --- | --- | --- | --- |
-| `catalogo` | Productos, opciones, variantes, SKU y categorías | `buscarVariante`, `leerNuevoProducto`, `EsquemaProducto` | `ProductoNoEncontrado` | Stock, carritos ni pedidos |
-| `inventario` | Existencias y movimientos por `varianteId` | `Inventario`, `disponible`, `aplicar` | `StockInsuficiente`, `ExistenciasNoEncontradas` | Qué es un producto |
+| `catalogo` | Productos, variantes, árbol de categorías y referencias de variantes | `crearProducto`, `filtrarPorCategoria`, `crearCategoria`, `moverCategoria` | `ProductoNoEncontrado`, `ErrorCategoria`, `SkuOcupado` | Stock, carritos ni pedidos |
+| `inventario` | Existencias y movimientos por `varianteId` | `Inventario`, `disponible`, `aplicar`, `retirar` | `StockInsuficiente`, `ExistenciasNoEncontradas` | Qué es un producto |
 | `carritos` | Líneas: `varianteId` y cantidad | `anadir`, `quitar`, `cambiarCantidad` | — | Precios y stock |
 | `pedidos` | Pedidos, sus líneas copiadas y su estado | `pagar`, `enviar`, `Pedido` | `ErrorPedido` | De dónde salieron las líneas |
-| `promociones` | Cupones | `aplicarCupon`, `buscarCupon` | `CuponNoValido` | Qué hay en el carrito |
+| `promociones` | Cupones y sus condiciones | `crearCupon`, `pausarCupon`, `aplicarCupon` | `CuponNoValido`, `CuponRepetido` | Qué hay en el carrito |
 
 La columna «no conoce» define la frontera tanto como la de responsabilidades: es lo que permite cambiar un módulo sin revisar los demás.
 
@@ -58,8 +58,7 @@ La columna «no conoce» define la frontera tanto como la de responsabilidades: 
 
 | Módulo o cambio | Responsabilidad | Estado |
 | --- | --- | --- |
-| `catalogo` · categorías y productos retirados | Categorías no fijas; retirar un producto sin borrar su historia | 🚧 En proceso · ADR-0011 |
-| `promociones` · cupones con reglas | Caducidad, usos máximos e importe mínimo | 🚧 En proceso · ADR-0011 |
+| `promociones` · límite de usos | Cuántas veces se puede usar un cupón, contando pedidos pagados | 📅 Previsto · fase 5 |
 | `carritos` · dónde vive el carrito | Carrito persistente por cliente o por sesión | 🚧 En proceso · ADR-0012 |
 | `inventario` · reservas | Reservar stock durante el checkout y liberarlo si no se paga | 📅 Previsto · fase 5 |
 | `clientes` | Cuentas, direcciones y roles | 📅 Previsto · fase 4 |
