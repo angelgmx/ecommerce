@@ -49,7 +49,7 @@ Error del dominio:
 
 ## Errores del dominio
 
-Cada error del núcleo se traduce a un código HTTP en un solo sitio, el filtro de excepciones. Cualquier error que no esté en esta tabla responde `500` con el código `ERROR_INTERNO` y sin detalles.
+Cada error de los módulos y los flujos se traduce a un código HTTP en un solo sitio, el filtro de excepciones. Cualquier error que no esté en esta tabla responde `500` con el código `ERROR_INTERNO` y sin detalles.
 
 | Error                                 | `codigo`                 | HTTP  | Cuándo                                                                                | Por qué ese código                                                                                |
 | ------------------------------------- | ------------------------ | ----- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -61,7 +61,7 @@ Cada error del núcleo se traduce a un código HTTP en un solo sitio, el filtro 
 | Carrito no encontrado *(API)*         | `CARRITO_NO_ENCONTRADO`  | `404` | El carrito de la ruta no existe                                                       | Es el recurso de la ruta; lo detecta el servicio al buscarlo, porque el núcleo no guarda carritos |
 | `ErrorInventario` · `STOCK_INSUFICIENTE` | `STOCK_INSUFICIENTE` | `409` | Un movimiento dejaría la cantidad por debajo de 0                                     | Mismo hecho que en el carrito: no hay unidades suficientes ahora mismo                            |
 
-Todos salen del núcleo salvo el marcado *(API)*. `ErrorCarrito` lleva un campo `motivo` con una unión de literales: el filtro lo trata con un `switch` y TypeScript avisa si aparece un motivo sin traducir. `ErrorPedido` entra en la tabla en la fase 5.
+Todos salen de los módulos o los flujos salvo el marcado *(API)*. `ErrorCarrito` lleva un campo `motivo` con una unión de literales: el filtro lo trata con un `switch` y TypeScript avisa si aparece un motivo sin traducir. `ErrorPedido` entra en la tabla en la fase 5.
 
 ## Endpoints
 

@@ -21,7 +21,7 @@ Las aplicaciones van en `apps/` y las librerías en `packages/`:
 
 Las dependencias van en un solo sentido: `apps` → `flujos` → `modulos` → `compartido`.
 
-![Monorepo: la API importa el núcleo, nunca al revés](../assets/diagramas/monorepo.png)
+![Monorepo: la API importa flujos y módulos, nunca al revés](../assets/diagramas/monorepo.png)
 
 ## Qué hace cada fichero
 
@@ -70,7 +70,7 @@ import { subtotal } from '@openecommerce/flujos';
 
 Cada paquete se entrega **compilado**. Su `exports` apunta a `dist/`, no a `src/`:
 
-![La API usa el núcleo compilado](../assets/diagramas/nucleo-compilado.png)
+![La API usa los paquetes compilados](../assets/diagramas/paquete-compilado.png)
 
 ```json
 "exports": {

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Del carrito al pedido · openecommerce</title>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Patrick Hand', cursive; background: #f4f7fb; color: #1a2744; min-height: 100vh;
+           display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .eyebrow { font-family: 'Geist Mono', monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+               text-transform: uppercase; color: #3d4f72; margin-bottom: 0.5rem; }
+    h1 { font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; line-height: 1.15; margin-bottom: 1.5rem; }
+    .diagrama { overflow-x: auto; }
+    svg { width: 100%; min-width: 1000px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Dominio · openecommerce</p>
+    <h1>Del carrito al pedido</h1>
+
+    <div class="diagrama">
+    <svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flujo-compra-title flujo-compra-desc">
+      <title id="flujo-compra-title">Del carrito al pedido</title>
+      <desc id="flujo-compra-desc">El carrito guarda solo ids. El checkout comprueba el stock y copia nombre, SKU y precio. El pedido es una foto que ya no cambia y solo avanza de pendiente a pagado y a enviado.</desc>
+      <defs>
+        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(27,79,156,0.14)"/></pattern>
+        <pattern id="rayas-azul" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(27,79,156,0.16)" stroke-width="2.5"/></pattern>
+        <pattern id="rayas-gris" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(26,39,68,0.09)" stroke-width="2.5"/></pattern>
+        <filter id="sketchy" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+        <marker id="punta-1b4f9c" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1b4f9c"/></marker><marker id="punta-3d4f72" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3d4f72"/></marker><marker id="punta-6741d9" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6741d9"/></marker><marker id="punta-c2410c" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c2410c"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f4f7fb"/>
+      <rect width="100%" height="100%" fill="url(#dots)" opacity="0.6"/>
+      <g filter="url(#sketchy)">
+        <rect x="40" y="40" width="240" height="96" rx="6" fill="#ffffff" stroke="#c2410c" stroke-width="1.6"/>
+        <rect x="48" y="48" width="54" height="12" rx="2" fill="#ffe8cc" stroke="none"/>
+        <path d="M 280,88 L 380,88" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#punta-c2410c)"/>
+        <rect x="380" y="40" width="240" height="96" rx="6" fill="url(#rayas-azul)" stroke="#1b4f9c" stroke-width="1.8"/>
+        <rect x="388" y="48" width="38" height="12" rx="2" fill="#ffffff" stroke="rgba(27,79,156,0.60)" stroke-width="1"/>
+        <path d="M 620,88 L 720,88" fill="none" stroke="#6741d9" stroke-width="1.6" marker-end="url(#punta-6741d9)"/>
+        <rect x="720" y="40" width="240" height="96" rx="6" fill="#ffffff" stroke="#6741d9" stroke-width="1.6"/>
+        <rect x="728" y="48" width="48" height="12" rx="2" fill="#e5dbff" stroke="none"/>
+        <path d="M 160,136 L 160,196" fill="none" stroke="#1b4f9c" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#punta-1b4f9c)"/>
+        <rect x="40" y="196" width="240" height="112" rx="6" fill="url(#rayas-azul)" stroke="#1b4f9c" stroke-width="1.8"/>
+        <rect x="48" y="204" width="121" height="12" rx="2" fill="#ffffff" stroke="rgba(27,79,156,0.60)" stroke-width="1"/>
+        <path d="M 840,136 L 840,196" fill="none" stroke="#6741d9" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#punta-6741d9)"/>
+        <rect x="720" y="196" width="72" height="36" rx="6" fill="#ffffff" stroke="#6741d9" stroke-width="1.6"/>
+        <rect x="804" y="196" width="72" height="36" rx="6" fill="#ffffff" stroke="#6741d9" stroke-width="1.6"/>
+        <path d="M 792,214 L 804,214" fill="none" stroke="#6741d9" stroke-width="1.6" marker-end="url(#punta-6741d9)"/>
+        <rect x="888" y="196" width="72" height="36" rx="6" fill="#ffffff" stroke="#6741d9" stroke-width="1.6"/>
+        <path d="M 876,214 L 888,214" fill="none" stroke="#6741d9" stroke-width="1.6" marker-end="url(#punta-6741d9)"/>
+        <line x1="40" y1="348" x2="960" y2="348" stroke="rgba(26,39,68,0.14)" stroke-width="1"/>
+        <rect x="40" y="378" width="14" height="10" rx="2" fill="url(#rayas-azul)" stroke="#1b4f9c" stroke-width="1.4"/>
+        <rect x="224.79999999999998" y="378" width="5" height="10" rx="1" fill="#fff3bf" stroke="#b35c00" stroke-width="1.1"/>
+        <rect x="229.79999999999998" y="378" width="5" height="10" rx="1" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.1"/>
+        <rect x="234.79999999999998" y="378" width="5" height="10" rx="1" fill="#e5dbff" stroke="#6741d9" stroke-width="1.1"/>
+        <path d="M 314.4,384 L 342.4,384" fill="none" stroke="#3d4f72" stroke-width="1.6" marker-end="url(#punta-3d4f72)"/>
+      </g>
+      <g>
+        <text x="74.8" y="57" fill="#c2410c" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CARRITOS</text>
+        <text x="160" y="78" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Carrito</text>
+        <text x="160" y="96" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" xml:space="preserve">vivo: guarda solo ids</text>
+        <text x="160" y="118" fill="#1a2744" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" xml:space="preserve">{ varianteId, cantidad }[]</text>
+        <text x="407.0" y="57" fill="#1b4f9c" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FLUJO</text>
+        <text x="500" y="78" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Checkout</text>
+        <text x="500" y="96" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" xml:space="preserve">vuelve a comprobar el stock</text>
+        <text x="500" y="112" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" xml:space="preserve">copia nombre, SKU y precio</text>
+        <text x="752.2" y="57" fill="#6741d9" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PEDIDOS</text>
+        <text x="840" y="78" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Pedido</text>
+        <text x="840" y="96" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" xml:space="preserve">una foto: ya no cambia</text>
+        <text x="840" y="118" fill="#1a2744" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" xml:space="preserve">{ id, lineas, total, estado }</text>
+        <rect x="165" y="161" width="83" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="170" y="170" fill="#1b4f9c" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.08em">SE CAMBIA CON</text>
+        <text x="108.6" y="213" fill="#1b4f9c" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FLUJOS/CARRITO-SEGURO</text>
+        <text x="160" y="238" fill="#1a2744" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" xml:space="preserve">anadirSeguro</text>
+        <text x="160" y="252" fill="#1a2744" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" xml:space="preserve">cambiarCantidadSeguro</text>
+        <text x="160" y="266" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" xml:space="preserve">cantidad válida · existe · hay stock</text>
+        <text x="160" y="286" fill="#1a2744" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" xml:space="preserve">totalConCupon</text>
+        <text x="160" y="300" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" xml:space="preserve">subtotal − cupón, nunca negativo</text>
+        <rect x="845" y="161" width="44" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="850" y="170" fill="#6741d9" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.08em">ESTADO</text>
+        <text x="756" y="219" fill="#1a2744" font-size="14" font-family="'Patrick Hand', cursive" text-anchor="middle">pendiente</text>
+        <text x="840" y="219" fill="#1a2744" font-size="14" font-family="'Patrick Hand', cursive" text-anchor="middle">pagado</text>
+        <text x="924" y="219" fill="#1a2744" font-size="14" font-family="'Patrick Hand', cursive" text-anchor="middle">enviado</text>
+        <text x="840" y="260" fill="#3d4f72" font-size="14" font-family="'Patrick Hand', cursive" text-anchor="middle">solo hacia delante: pagar → enviar</text>
+        <text x="500" y="200" fill="#1a2744" font-size="16" font-family="'Patrick Hand', cursive" text-anchor="middle">si el precio sube después,</text>
+        <text x="500" y="220" fill="#1a2744" font-size="16" font-family="'Patrick Hand', cursive" text-anchor="middle">el pedido sigue igual</text>
+        <text x="40" y="364" fill="#3d4f72" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEYENDA</text>
+        <text x="60" y="387" fill="#3d4f72" font-size="12" font-family="'Patrick Hand', cursive">Flujo: coordina módulos</text>
+        <text x="244.79999999999998" y="387" fill="#3d4f72" font-size="12" font-family="'Patrick Hand', cursive">Módulo</text>
+        <text x="348.4" y="387" fill="#3d4f72" font-size="12" font-family="'Patrick Hand', cursive">Paso siguiente</text>
+      </g>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

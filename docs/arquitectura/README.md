@@ -18,15 +18,15 @@ Esta página es la visión general. Cada parte del sistema tiene su documento, q
 
 ## Capas
 
-![Capas de openecommerce: clientes, API, núcleo y persistencia](../assets/diagramas/arquitectura-capas.png)
+![Capas de openecommerce: clientes, API, dominio con flujos y módulos, y persistencia](../assets/diagramas/arquitectura-capas.png)
 
 | Capa | Responsabilidad | No debe |
 | --- | --- | --- |
 | **API** | Traducir HTTP al dominio y de vuelta: rutas, validación de entrada, códigos de estado, documentación OpenAPI | Contener reglas de negocio |
-| **Núcleo** | Las reglas de la tienda: stock, cantidades, descuentos, estados del pedido | Importar NestJS, Prisma ni nada de infraestructura |
+| **Dominio** (flujos y módulos) | Las reglas de la tienda: stock, cantidades, descuentos, estados del pedido | Importar NestJS, Prisma ni nada de infraestructura |
 | **Persistencia** | Guardar y recuperar datos detrás de la interfaz `Repositorio<T>` | Decidir qué es válido para el negocio |
 
-La dependencia va siempre hacia dentro: la API conoce el núcleo, el núcleo no conoce la API. Así, cambiar de framework o de base de datos no toca las reglas de negocio, y el núcleo se prueba con tests unitarios que no necesitan levantar nada.
+La dependencia va siempre hacia dentro: la API conoce el dominio, el dominio no conoce la API. Así, cambiar de framework o de base de datos no toca las reglas de negocio, y el núcleo se prueba con tests unitarios que no necesitan levantar nada.
 
 ### Recorrido de una petición
 
@@ -37,6 +37,8 @@ Toda entrada se valida antes de llegar al controlador; los errores del dominio s
 ## Módulos
 
 Un paquete por módulo ([ADR-0008](../adr/0008-monolito-modular.md)). Un módulo no usa otro: lo que combina varios va en `flujos`. Explicado a fondo en [`monolito-modular.md`](monolito-modular.md).
+
+![Monolito modular](../assets/diagramas/monolito-modular.png)
 
 | Paquete | Archivos | Responsabilidad |
 | --- | --- | --- |
@@ -80,4 +82,4 @@ Un paquete por módulo ([ADR-0008](../adr/0008-monolito-modular.md)). Un módulo
 
 Desde la fase 2 el repositorio es un monorepo con pnpm workspaces ([ADR-0007](../adr/0007-monorepo.md)): los módulos en `packages/` y la API en `apps/api`. Qué hace cada fichero y cómo se trabaja con él está en [`monorepo.md`](monorepo.md).
 
-![Monorepo: la API importa el núcleo, nunca al revés](../assets/diagramas/monorepo.png)
+![Monorepo: la API importa flujos y módulos, nunca al revés](../assets/diagramas/monorepo.png)
