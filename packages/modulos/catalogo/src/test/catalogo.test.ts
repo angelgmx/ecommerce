@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buscarPorId, crearProducto, editarProducto, filtrarPorCategoria, listarResumen, ordenarPorPrecio, precioDesde } from "../catalogo.ts";
+import { buscarPorId, crearProducto, editarProducto, filtrarPorCategoria, listarResumen, precioDesde } from "../catalogo.ts";
 import { ProductoNoEncontrado, type NuevoProducto, type Producto } from "../producto.ts";
 import { ErrorCategoria, type Categoria } from "../categorias.ts";
 import { ReferenciasEnMemoria, SkuOcupado } from "../referencias.ts";
@@ -50,25 +50,6 @@ describe("filtrarPorCategoria", () => {
 
     it("devuelve una lista vacía si no hay productos de esa categoría", () => {
         expect(filtrarPorCategoria(productos, categorias, 4)).toEqual([]);
-    });
-});
-
-describe("ordenarPorPrecio", () => {
-    it("ordena de más barato a más caro", () => {
-        const ordenados = ordenarPorPrecio(productos);
-
-        expect(ordenados.map(precioDesde)).toEqual([1290, 1990, 3990]);
-    });
-
-    it("no modifica el catálogo original", () => {
-        const ordenados = ordenarPorPrecio(productos);
-
-        expect(ordenados).not.toBe(productos);
-        expect(productos.map(p => p.id)).toEqual([1, 2, 3]);
-    });
-
-    it("con el catálogo vacío devuelve una lista vacía", () => {
-        expect(ordenarPorPrecio([])).toEqual([]);
     });
 });
 

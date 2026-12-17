@@ -97,11 +97,6 @@ export function filtrarPorCategoria(catalogo: readonly Producto[], categorias: r
     return catalogo.filter(p => rama.includes(p.categoriaId));
 }
 
-/** Devuelve una copia ordenada por precio desde, de más barato a más caro, sin tocar el original. */
-export function ordenarPorPrecio(catalogo: Producto[]): Producto[] {
-    return catalogo.toSorted((a, b) => precioDesde(a) - precioDesde(b));
-}
-
 /** Lo que se puede editar de la ficha. Las opciones y las variantes se editan aparte. */
 type EdicionProducto = Partial<Pick<NuevoProducto, "nombre" | "descripcion" | "categoriaId">>;
 
