@@ -1,0 +1,21 @@
+import { Controller, Get } from '@nestjs/common';
+import { ProductosService } from './productos.service.js';
+import type { Producto } from "@openecommerce/catalogo";
+
+@Controller('productos')
+export class ProductosController {
+    //1. Propiedad: un sitio dentro del objeto para guardar el servicio
+    private readonly productoService: ProductosService;
+
+    //2. el constructor: Nest le pasa el servicio al crear el controlador
+    constructor(productoService: ProductosService) {
+        //3. Lo guarda en la propiedad para usarlo después
+        this.productoService = productoService;
+    }
+
+  @Get()
+  listar(): Producto[] {
+    return this.productoService.listar();
+  }
+
+}
