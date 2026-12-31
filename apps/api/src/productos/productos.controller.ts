@@ -1,6 +1,6 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { ProductosService } from './productos.service.js';
-import type { Producto } from "@openecommerce/catalogo";
+import { type Producto } from "@openecommerce/catalogo";
 
 @Controller('productos')
 export class ProductosController {
@@ -14,8 +14,8 @@ export class ProductosController {
     }
 
   @Get()
-  listar(): Producto[] {
-    return this.productoService.listar();
+  listar(@Query("orden") orden?: string): Producto[] {
+    return this.productoService.listar(orden);
   }
 
 }
