@@ -47,4 +47,24 @@ describe("ProductosService", () => {
         const preciosOrdenados = precios.toSorted((a, b) => b - a);
         expect(precios).toEqual(preciosOrdenados);
     });
+    it("con una categoría devuelve sus productos y los de sus subcategorías", () => {
+        const servicio = crearServicio();
+
+        const productos = servicio.listar(undefined, 1);
+
+        const ids = productos.map(p => p.id);
+        expect(ids).toEqual([1,2,3,5]);
+    });
+    it("con categoría y orden aplica los dos", () => {
+        // 1. Preparar: el servicio con los datos de ejemplo
+        const servicio = crearServicio();
+
+        // 2. Ejecutar: pedir la categoría 1 (Ropa) ordenada por precio, en los dos sentidos
+        const ascendente = servicio.listar("precio", 1);
+        const descendente = servicio.listar("-precio", 1);
+
+        // 3. Comprobar: solo salen los productos de Ropa, ordenados por su precio
+        expect(ascendente.map(p => p.id)).toEqual([5, 1, 2, 3]);
+        expect(descendente.map(p => p.id)).toEqual([3, 2, 1, 5]);
+    });
 })

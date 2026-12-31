@@ -14,8 +14,13 @@ export class ProductosController {
     }
 
   @Get()
-  listar(@Query("orden") orden?: string): Producto[] {
-    return this.productoService.listar(orden);
+  listar(@Query("orden") orden?: string,
+         @Query("categoriaId") categoriaId?: string,
+  ): Producto[] {
+      if (categoriaId === undefined) {
+          return this.productoService.listar(orden);
+      }
+    return this.productoService.listar(orden, Number(categoriaId));
   }
 
 }
