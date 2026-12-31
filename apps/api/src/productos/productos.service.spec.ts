@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { catalogo, categoriasDeEjemplo, precioDesde } from "@openecommerce/catalogo";
+import { catalogo, categoriasDeEjemplo, ErrorCategoria, precioDesde } from "@openecommerce/catalogo";
 import { RepositorioEnMemoria } from "@openecommerce/compartido";
 import { ProductosService } from "./productos.service.js";
 
@@ -78,4 +78,30 @@ describe("ProductosService", () => {
         const servicio = crearServicio();
         expect(() => servicio.buscarPorId(999)).toThrow("999");
     })
+    it("con una categoría que no existe lanza ErrorCategoria con motivo NO_ENCONTRADA", () => {
+        // 1. Preparar: el servicio con los datos de ejemplo
+        const servicio = crearServicio();
+
+        // 2. Ejecutar: pedir una categoría que no existe (999), guardando el error que salga
+        let error: unknown;
+        try {
+            servicio.listar(undefined, 999);
+        } catch (e) {
+            error = e;
+        }
+
+        // 3. Comprobar: es un ErrorCategoria y su motivo es NO_ENCONTRADA
+        expect(error).toBeInstanceOf(ErrorCategoria);
+        expect((error as ErrorCategoria).motivo).toBe("NO_ENCONTRADA");
+    });
+    it("con una categoría sin productos devuelve una lista vacía", () => {
+        // 1. Preparar: el servicio con los datos de ejemplo
+        const servicio = crearServicio();
+
+        // 2. Ejecutar: pedir Gorras (8), que existe pero no tiene productos
+        const productos = servicio.listar(undefined, 8);
+
+        // 3. Comprobar: la lista sale vacía
+        expect(productos).toEqual([]);
+    });
 })

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import {Categoria, filtrarPorCategoria, ordenar, ProductoNoEncontrado, type Producto } from "@openecommerce/catalogo";
+import { type Categoria, comprobarCategoria, filtrarPorCategoria, ordenar, ProductoNoEncontrado, type Producto } from "@openecommerce/catalogo";
 import type { Repositorio } from "@openecommerce/compartido";
 import { REPOSITORIO_CATEGORIAS, REPOSITORIO_PRODUCTOS } from "./productos.tokens.js";
 
@@ -23,6 +23,7 @@ export class ProductosService {
         //2. Si piden una categoría, quedarse solo con los suyos
         if (categoriaId !== undefined) {
             const categorias = this.repositorioCategorias.todos()
+            comprobarCategoria(categorias, categoriaId)
             productos = filtrarPorCategoria(productos, categorias, categoriaId)
         }
         if (orden === "precio") {
