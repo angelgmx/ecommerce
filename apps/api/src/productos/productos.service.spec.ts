@@ -67,4 +67,15 @@ describe("ProductosService", () => {
         expect(ascendente.map(p => p.id)).toEqual([5, 1, 2, 3]);
         expect(descendente.map(p => p.id)).toEqual([3, 2, 1, 5]);
     });
+    it("el producto buscado por id existe", () => {
+        const servicio = crearServicio();
+
+        const producto = servicio.buscarPorId(2);
+
+        expect(producto.nombre).toBe("Sudadera");
+    });
+    it("el producto no existe", () => {
+        const servicio = crearServicio();
+        expect(() => servicio.buscarPorId(999)).toThrow("999");
+    })
 })

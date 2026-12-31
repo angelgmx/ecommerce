@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import {Categoria, filtrarPorCategoria, ordenar, type Producto } from "@openecommerce/catalogo";
+import {Categoria, filtrarPorCategoria, ordenar, ProductoNoEncontrado, type Producto } from "@openecommerce/catalogo";
 import type { Repositorio } from "@openecommerce/compartido";
 import { REPOSITORIO_CATEGORIAS, REPOSITORIO_PRODUCTOS } from "./productos.tokens.js";
 
@@ -33,5 +33,13 @@ export class ProductosService {
         }
         return ordenar(productos, "id");
 
+    }
+    buscarPorId(idProducto: number): Producto {
+
+        const productoEncontrado = this.repositorioProductos.buscarPorId(idProducto)
+        if (productoEncontrado === undefined) {
+            throw new ProductoNoEncontrado(`No existe el producto con id ${idProducto}`)
+        }
+        return productoEncontrado;
     }
 }
