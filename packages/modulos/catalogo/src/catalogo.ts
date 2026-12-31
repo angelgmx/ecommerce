@@ -5,7 +5,7 @@
  */
 
 import { ProductoNoEncontrado, type NuevoProducto, type Producto, type Variante } from "./producto.ts";
-import { exigirCategoria, idsDeLaRama, type Categoria } from "./categorias.ts";
+import { comprobarCategoria, idsDeLaRama, type Categoria } from "./categorias.ts";
 import { referenciasDe, SkuOcupado, type Referencias } from "./referencias.ts";
 import type { Repositorio } from "@openecommerce/compartido";
 
@@ -117,7 +117,7 @@ export function editarProducto(repo: Repositorio<Producto>, categorias: readonly
         throw new ProductoNoEncontrado(`El producto ${id} no ha sido encontrado`);
     }
     if (cambios.categoriaId !== undefined) {
-        exigirCategoria(categorias, cambios.categoriaId);
+        comprobarCategoria(categorias, cambios.categoriaId);
     }
 
     const productoEditado: Producto = {
@@ -150,7 +150,7 @@ export function crearProducto(
     referencias: Referencias,
     nuevo: NuevoProducto,
 ): Producto {
-    exigirCategoria(categorias, nuevo.categoriaId);
+    comprobarCategoria(categorias, nuevo.categoriaId);
 
     const skus = new Set<string>();
     for (const { sku } of nuevo.variantes) {

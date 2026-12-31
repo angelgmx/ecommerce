@@ -67,7 +67,7 @@ export function buscarCupon(cupones: readonly Cupon[], codigo: string): Cupon | 
     return cupones.find(c => c.codigo === buscado);
 }
 
-function exigirCupon(cupones: readonly Cupon[], codigo: string): Cupon {
+function obtenerCupon(cupones: readonly Cupon[], codigo: string): Cupon {
     const cupon = buscarCupon(cupones, codigo);
     if (cupon === undefined) {
         throw new CuponNoValido("NO_EXISTE", `El cupón ${normalizarCodigo(codigo)} no existe`);
@@ -88,7 +88,7 @@ export function crearCupon(repo: Repositorio<Cupon>, entrada: NuevoCupon): Cupon
 }
 
 function cambiarActivo(repo: Repositorio<Cupon>, codigo: string, activo: boolean): Cupon {
-    const cambiado: Cupon = { ...exigirCupon(repo.todos(), codigo), activo };
+    const cambiado: Cupon = { ...obtenerCupon(repo.todos(), codigo), activo };
     repo.guardar(cambiado);
     return cambiado;
 }
@@ -106,7 +106,7 @@ export function reanudarCupon(repo: Repositorio<Cupon>, codigo: string): Cupon {
  * Lanza CuponNoValido con el motivo: no existe, pausado, caducado o importe por debajo del mínimo.
  */
 export function comprobarCupon(cupones: readonly Cupon[], codigo: string, importe: number, ahora: Date): Cupon {
-    const cupon = exigirCupon(cupones, codigo);
+    const cupon = obtenerCupon(cupones, codigo);
 
     if (!cupon.activo) {
         throw new CuponNoValido("PAUSADO", `El cupón ${cupon.codigo} está pausado`);
