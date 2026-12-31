@@ -42,4 +42,5 @@ export class ErroresCatalogoFilter implements ExceptionFilter {
             estado: 500,
         });
     }
+
 }
