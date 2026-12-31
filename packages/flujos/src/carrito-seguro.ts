@@ -13,7 +13,7 @@ export class ErrorCarrito extends Error {
 }
 
 /** Lanza ErrorCarrito si el inventario no tiene `cantidad` unidades disponibles de la variante. */
-export function exigirDisponible(inventario: Inventario, varianteId: number, nombre: string, cantidad: number): void {
+export function comprobarStock(inventario: Inventario, varianteId: number, nombre: string, cantidad: number): void {
     if (!inventario.hayDisponible(varianteId, cantidad)) {
         const existencias = inventario.existencias(varianteId);
         const quedan = existencias === undefined ? 0 : disponible(existencias);
@@ -39,7 +39,7 @@ export function anadirSeguro(catalogo: Producto[], inventario: Inventario, carri
 
     const nombre = nombreDeVariante(catalogo, varianteId);
     const yaEnCarrito = carrito.find(linea => linea.varianteId === varianteId)?.cantidad ?? 0;
-    exigirDisponible(inventario, varianteId, nombre, yaEnCarrito + cantidad);
+    comprobarStock(inventario, varianteId, nombre, yaEnCarrito + cantidad);
 
     return anadir(carrito, varianteId, cantidad);
 }
@@ -53,7 +53,7 @@ export function cambiarCantidadSeguro(catalogo: Producto[], inventario: Inventar
 
     const nombre = nombreDeVariante(catalogo, varianteId);
     if (cantidad > 0) {
-        exigirDisponible(inventario, varianteId, nombre, cantidad);
+        comprobarStock(inventario, varianteId, nombre, cantidad);
     }
 
     return cambiarCantidad(carrito, varianteId, cantidad);

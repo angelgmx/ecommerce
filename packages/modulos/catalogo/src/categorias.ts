@@ -40,7 +40,7 @@ export class ErrorCategoria extends Error {
 }
 
 /** Devuelve la categoría con ese id. Lanza ErrorCategoria si no existe. */
-export function exigirCategoria(categorias: readonly Categoria[], id: number): Categoria {
+export function comprobarCategoria(categorias: readonly Categoria[], id: number): Categoria {
     const categoria = categorias.find(c => c.id === id);
     if (categoria === undefined) {
         throw new ErrorCategoria("NO_ENCONTRADA", `La categoría ${id} no existe`);
@@ -64,7 +64,7 @@ function normalizar(nombre: string): string {
 }
 
 /** Dos hermanas no se llaman igual; en ramas distintas, sí. `excepto` es la propia categoría al renombrarla o moverla. */
-function exigirNombreLibre(categorias: readonly Categoria[], nombre: string, madreId: number | undefined, excepto?: number): void {
+function comprobarNombreLibre(categorias: readonly Categoria[], nombre: string, madreId: number | undefined, excepto?: number): void {
     const ocupado = categorias.some(
         c => c.id !== excepto && c.madreId === madreId && normalizar(c.nombre) === normalizar(nombre),
     );
@@ -82,9 +82,9 @@ export function crearCategoria(repo: Repositorio<Categoria>, entrada: NuevaCateg
     const categorias = repo.todos();
 
     if (madreId !== undefined) {
-        exigirCategoria(categorias, madreId);
+        comprobarCategoria(categorias, madreId);
     }
-    exigirNombreLibre(categorias, nombre, madreId);
+    comprobarNombreLibre(categorias, nombre, madreId);
 
     const categoria: Categoria = { id: siguienteId(categorias), nombre, ...(madreId !== undefined && { madreId }) };
     repo.guardar(categoria);
@@ -94,8 +94,8 @@ export function crearCategoria(repo: Repositorio<Categoria>, entrada: NuevaCateg
 export function renombrarCategoria(repo: Repositorio<Categoria>, id: number, nombreNuevo: string): Categoria {
     const { nombre } = EsquemaNuevaCategoria.pick({ nombre: true }).parse({ nombre: nombreNuevo });
     const categorias = repo.todos();
-    const categoria = exigirCategoria(categorias, id);
-    exigirNombreLibre(categorias, nombre, categoria.madreId, id);
+    const categoria = comprobarCategoria(categorias, id);
+    comprobarNombreLibre(categorias, nombre, categoria.madreId, id);
 
     const renombrada: Categoria = { ...categoria, nombre };
     repo.guardar(renombrada);
@@ -105,15 +105,15 @@ export function renombrarCategoria(repo: Repositorio<Categoria>, id: number, nom
 /** Mueve la categoría, con todo lo que tiene debajo, dentro de `madreId`, o a la raíz si no se indica. */
 export function moverCategoria(repo: Repositorio<Categoria>, id: number, madreId?: number): Categoria {
     const categorias = repo.todos();
-    const categoria = exigirCategoria(categorias, id);
+    const categoria = comprobarCategoria(categorias, id);
 
     if (madreId !== undefined) {
-        exigirCategoria(categorias, madreId);
+        comprobarCategoria(categorias, madreId);
         if (idsDeLaRama(categorias, id).includes(madreId)) {
             throw new ErrorCategoria("CIRCULAR", `La categoría ${id} no puede quedar dentro de sí misma ni de una de sus subcategorías`);
         }
     }
-    exigirNombreLibre(categorias, categoria.nombre, madreId, id);
+    comprobarNombreLibre(categorias, categoria.nombre, madreId, id);
 
     const { madreId: _anterior, ...sinMadre } = categoria;
     const movida: Categoria = madreId === undefined ? sinMadre : { ...sinMadre, madreId };
@@ -124,7 +124,7 @@ export function moverCategoria(repo: Repositorio<Categoria>, id: number, madreId
 /** Solo se borra una categoría vacía, sin productos ni subcategorías. */
 export function borrarCategoria(repo: Repositorio<Categoria>, productos: readonly Producto[], id: number): void {
     const categorias = repo.todos();
-    exigirCategoria(categorias, id);
+    comprobarCategoria(categorias, id);
 
     const conProductos = productos.filter(p => p.categoriaId === id).length;
     if (conProductos > 0) {

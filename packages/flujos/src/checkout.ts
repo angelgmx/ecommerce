@@ -9,7 +9,7 @@ import { buscarVariante, describirVariante, type Producto } from "@openecommerce
 import type { Carrito } from "@openecommerce/carritos";
 import type { Inventario } from "@openecommerce/inventario";
 import type { LineaPedido, Pedido } from "@openecommerce/pedidos";
-import { ErrorCarrito, exigirDisponible } from "./carrito-seguro.ts";
+import { ErrorCarrito, comprobarStock } from "./carrito-seguro.ts";
 import { subtotal } from "./descuentos.ts";
 
 /**
@@ -31,7 +31,7 @@ export function checkout(catalogo: Producto[], inventario: Inventario, carrito: 
             throw new ErrorCarrito(`La variante ${linea.varianteId} no existe`);
         }
         const { producto, variante } = encontrada;
-        exigirDisponible(inventario, variante.id, producto.nombre, linea.cantidad);
+        comprobarStock(inventario, variante.id, producto.nombre, linea.cantidad);
 
         return {
             varianteId: variante.id,
