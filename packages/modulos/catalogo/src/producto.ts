@@ -66,11 +66,17 @@ function validarVariantes(producto: ProductoConVariantes, ctx: z.RefinementCtx):
     validarCombinacionesUnicas(producto, ctx);
 }
 
+const MOTIVO_TEXTO_VACIO = "debe ser un texto no vacío";
+const MOTIVO_CATEGORIA_INVALIDA = "debe ser un entero positivo";
+const TextoNoVacio = z.string({ error: MOTIVO_TEXTO_VACIO }).trim().min(1, { error: MOTIVO_TEXTO_VACIO });
+
 const CamposProducto = z.object({
     id: z.number().int().positive(),
-    nombre: z.string().trim().min(1),
-    descripcion: z.string().trim().min(1).optional(),
-    categoriaId: z.number().int().positive(),
+    nombre: TextoNoVacio,
+    descripcion: TextoNoVacio.optional(),
+    // Si falla el entero, Zod se detiene antes de comprobar si es positivo.
+    categoriaId: z.int({ error: MOTIVO_CATEGORIA_INVALIDA, abort: true })
+        .positive({ error: MOTIVO_CATEGORIA_INVALIDA }),
     opciones: z.array(EsquemaOpcion).max(3),
     variantes: z.array(EsquemaVariante).min(1).max(100),
 });
@@ -82,9 +88,10 @@ export const EsquemaNuevoProducto = CamposProducto.omit({ id: true })
     .extend({ variantes: z.array(EsquemaNuevaVariante).min(1).max(100) })
     .superRefine(validarVariantes);
 
-/** Lo que se puede editar de un producto, todo opcional. Las opciones y las variantes se editan aparte. */
+/** Campos opcionales que se pueden editar. La descripción se borra con null; las opciones y las variantes se editan aparte. */
 export const EsquemaEdicionProducto = CamposProducto
     .pick({ nombre: true, descripcion: true, categoriaId: true })
+    .extend({ descripcion: CamposProducto.shape.descripcion.nullable() })
     .partial();
 
 /** Todo de solo lectura, también lo que va dentro: un producto no se modifica, se crea otro (ADR-0003). */

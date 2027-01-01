@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { type Categoria, comprobarCategoria, filtrarPorCategoria, ordenar, ProductoNoEncontrado, type Producto } from "@openecommerce/catalogo";
+import { type Categoria, comprobarCategoria, editarProducto, type EdicionProducto, filtrarPorCategoria, ordenar, ProductoNoEncontrado, type Producto } from "@openecommerce/catalogo";
 import type { Repositorio } from "@openecommerce/compartido";
 import { REPOSITORIO_CATEGORIAS, REPOSITORIO_PRODUCTOS } from "./productos.tokens.js";
 
@@ -42,5 +42,11 @@ export class ProductosService {
             throw new ProductoNoEncontrado(`No existe el producto con id ${idProducto}`)
         }
         return productoEncontrado;
+    }
+
+    /** Guarda y devuelve el producto editado. Lanza un error si el producto o la nueva categoría no existen. */
+    editar(idProducto: number, cambios: EdicionProducto): Producto {
+        const categorias = this.repositorioCategorias.todos();
+        return editarProducto(this.repositorioProductos, categorias, idProducto, cambios);
     }
 }

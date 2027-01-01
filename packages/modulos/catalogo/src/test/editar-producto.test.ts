@@ -66,4 +66,42 @@ describe("editarProducto", () => {
 
         expect(() => editarProducto(repo, categorias, 99, { nombre: "Otra" })).toThrow(ProductoNoEncontrado);
     });
+
+    describe("descripcion", () => {
+        const conDescripcion: Producto = { ...camiseta, descripcion: "Algodón orgánico" };
+
+        it("si no se envía, conserva la descripción que ya tenía", () => {
+            const repo = new RepositorioEnMemoria([conDescripcion]);
+
+            const editado = editarProducto(repo, categorias, 1, { nombre: "Camiseta larga" });
+
+            expect(editado.descripcion).toBe("Algodón orgánico");
+        });
+
+        it("con null la borra del producto editado", () => {
+            const repo = new RepositorioEnMemoria([conDescripcion]);
+
+            const editado = editarProducto(repo, categorias, 1, { descripcion: null });
+
+            expect(editado).not.toHaveProperty("descripcion");
+            expect(repo.buscarPorId(1)).not.toHaveProperty("descripcion");
+        });
+
+        it("con null no modifica el producto original", () => {
+            const repo = new RepositorioEnMemoria([conDescripcion]);
+
+            editarProducto(repo, categorias, 1, { descripcion: null });
+
+            expect(conDescripcion.descripcion).toBe("Algodón orgánico");
+        });
+
+        it("con un texto la sustituye", () => {
+            const repo = new RepositorioEnMemoria([conDescripcion]);
+
+            const editado = editarProducto(repo, categorias, 1, { descripcion: "Pesada y suave" });
+
+            expect(editado.descripcion).toBe("Pesada y suave");
+            expect(repo.buscarPorId(1)?.descripcion).toBe("Pesada y suave");
+        });
+    });
 });

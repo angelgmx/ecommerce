@@ -1,4 +1,7 @@
-/** Consultas de lectura sobre los productos del catálogo. */
+/**
+ * Consultas de lectura sobre los productos del catálogo.
+ * Las funciones reciben los productos por parámetro y nunca los modifican.
+ */
 
 import { type Producto, type Variante } from "./producto.ts";
 import { idsDeLaRama, type Categoria } from "./categorias.ts";

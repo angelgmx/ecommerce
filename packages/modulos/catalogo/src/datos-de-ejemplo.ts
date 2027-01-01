@@ -15,7 +15,10 @@ export const categoriasDeEjemplo: Categoria[] = [
     { id: 8, nombre: "Gorras", madreId: 7 },
 ];
 
-/** Datos de ejemplo: con ellos arranca el repositorio en memoria y, en la fase 3, el seed de la base de datos. */
+/**
+ * Datos de ejemplo: con ellos arranca el repositorio en memoria y, en la fase 3, el seed de la base de datos.
+ * Los productos de verdad viven en un Repositorio<Producto>; `catalogo` solo sirve para arrancar con algo.
+ */
 export const catalogo: Producto[] = [
     {
         id: 1,

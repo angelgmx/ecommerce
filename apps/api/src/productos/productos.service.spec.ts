@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { catalogo, categoriasDeEjemplo, ErrorCategoria, precioDesde } from "@openecommerce/catalogo";
+import { catalogo, categoriasDeEjemplo, ErrorCategoria, precioDesde, ProductoNoEncontrado } from "@openecommerce/catalogo";
 import { RepositorioEnMemoria } from "@openecommerce/compartido";
 import { ProductosService } from "./productos.service.js";
 
@@ -103,5 +103,21 @@ describe("ProductosService", () => {
 
         // 3. Comprobar: la lista sale vacía
         expect(productos).toEqual([]);
+    });
+    it("editar cambia el campo enviado y conserva el resto del producto", () => {
+        const servicio = crearServicio();
+        const antes = servicio.buscarPorId(2);
+
+        const editado = servicio.editar(2, { nombre: "Sudadera polar" });
+
+        expect(editado.nombre).toBe("Sudadera polar");
+        expect(editado.categoriaId).toBe(antes.categoriaId);
+        expect(editado.variantes).toEqual(antes.variantes);
+        expect(servicio.buscarPorId(2).nombre).toBe("Sudadera polar");
+    });
+    it("editar un producto que no existe lanza ProductoNoEncontrado", () => {
+        const servicio = crearServicio();
+
+        expect(() => servicio.editar(999, { nombre: "Fantasma" })).toThrow(ProductoNoEncontrado);
     });
 })

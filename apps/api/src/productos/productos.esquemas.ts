@@ -1,3 +1,4 @@
+import { EsquemaEdicionProducto } from "@openecommerce/catalogo";
 import { z } from "zod";
 import { EsquemaId } from "../comun/esquema-id.js";
 
@@ -12,5 +13,12 @@ export const EsquemaConsultaProductos = z.object({
     categoriaId: EsquemaId.optional(),
 });
 
+/** Exige al menos un campo editable en el cuerpo de la petición. */
+export const EsquemaCuerpoEdicion = EsquemaEdicionProducto.refine(
+    (cambios) => Object.keys(cambios).length > 0,
+    { error: "indica al menos un campo para editar" },
+);
+
 export type ParametrosProducto = z.output<typeof EsquemaParametrosProducto>;
 export type ConsultaProductos = z.output<typeof EsquemaConsultaProductos>;
+export type CuerpoEdicion = z.output<typeof EsquemaCuerpoEdicion>;

@@ -112,6 +112,29 @@ describe("EsquemaEdicionProducto", () => {
             expect(EsquemaEdicionProducto.safeParse({ categoriaId }).success).toBe(false);
         }
     });
+
+    it("acepta descripcion null para borrarla", () => {
+        const resultado = EsquemaEdicionProducto.safeParse({ descripcion: null });
+
+        expect(resultado.success).toBe(true);
+        expect(resultado.data).toEqual({ descripcion: null });
+    });
+
+    it("acepta una descripcion de texto", () => {
+        expect(EsquemaEdicionProducto.safeParse({ descripcion: "Algodón orgánico" }).success).toBe(true);
+    });
+});
+
+describe("EsquemaNuevoProducto con descripcion", () => {
+    it("rechaza descripcion null, porque al crear no hay nada que borrar", () => {
+        const resultado = EsquemaNuevoProducto.safeParse({
+            ...camiseta,
+            descripcion: null,
+            variantes: [{ sku: "CAM-S", precio: 1990, opciones: { Talla: "S", Color: "Negro" } }],
+        });
+
+        expect(resultado.success).toBe(false);
+    });
 });
 
 describe("describirVariante", () => {

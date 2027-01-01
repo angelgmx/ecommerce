@@ -6,7 +6,7 @@ import type { Repositorio } from "@openecommerce/compartido";
 
 /**
  * Devuelve un producto nuevo con los cambios aplicados y lo guarda.
- * Un campo que llega como undefined no borra el valor actual.
+ * Los campos omitidos se conservan. Una descripción null se borra y un texto la sustituye.
  * Lanza ProductoNoEncontrado si el id no existe y ErrorCategoria si la categoría nueva no existe.
  */
 export function editarProducto(repo: Repositorio<Producto>, categorias: readonly Categoria[], id: number, cambios: EdicionProducto): Producto {
@@ -18,12 +18,19 @@ export function editarProducto(repo: Repositorio<Producto>, categorias: readonly
         comprobarCategoria(categorias, cambios.categoriaId);
     }
 
-    const productoEditado: Producto = {
+    const productoEditado = {
         ...producto,
         nombre: cambios.nombre ?? producto.nombre,
-        descripcion: cambios.descripcion ?? producto.descripcion,
         categoriaId: cambios.categoriaId ?? producto.categoriaId,
     };
+
+    // La copia conserva la descripción si el cambio no la incluye.
+    if (cambios.descripcion === null) {
+        delete productoEditado.descripcion;
+    } else if (cambios.descripcion !== undefined) {
+        productoEditado.descripcion = cambios.descripcion;
+    }
+
     repo.guardar(productoEditado);
     return productoEditado;
 }
