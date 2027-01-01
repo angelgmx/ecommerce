@@ -24,6 +24,12 @@ const ERROR_CUERPO_DEMASIADO_GRANDE = {
     estado: 413,
 };
 
+const ERROR_FORMATO_NO_ADMITIDO = {
+    codigo: 'FORMATO_NO_ADMITIDO',
+    mensaje: 'El formato o la codificación de la petición no está admitido',
+    estado: 415,
+};
+
 const ERROR_INTERNO = {
     codigo: 'ERROR_INTERNO',
     mensaje: 'Ha ocurrido un error inesperado. Inténtalo de nuevo más tarde.',
@@ -81,6 +87,16 @@ describe('Errores de la API (e2e)', () => {
             .expect(413);
 
         expect(respuesta.body).toEqual(ERROR_CUERPO_DEMASIADO_GRANDE);
+    });
+
+    it('un charset no admitido en el Content-Type responde 415 FORMATO_NO_ADMITIDO', async () => {
+        const respuesta = await request(app.getHttpServer())
+            .post('/productos')
+            .set('Content-Type', 'application/json; charset=iso-8859-1')
+            .send('{"nombre":"Gorra"}')
+            .expect(415);
+
+        expect(respuesta.body).toEqual(ERROR_FORMATO_NO_ADMITIDO);
     });
 
     it('un error inesperado responde 500 ERROR_INTERNO sin mostrar el detalle y lo registra', async () => {

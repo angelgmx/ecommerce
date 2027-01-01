@@ -84,6 +84,18 @@ describe("EsquemaNuevoMovimiento", () => {
         const nota = "a".repeat(201);
         expect(EsquemaNuevoMovimiento.safeParse({ motivo: "merma", cantidad: 1, nota }).success).toBe(false);
     });
+
+    it("rechaza una nota vacía con el motivo de longitud", () => {
+        const resultado = EsquemaNuevoMovimiento.safeParse({ motivo: "merma", cantidad: 1, nota: "" });
+
+        expect(resultado.error?.issues.map(issue => issue.message)).toEqual(["debe tener entre 1 y 200 caracteres"]);
+    });
+
+    it("rechaza una nota de 201 caracteres con el motivo de longitud", () => {
+        const resultado = EsquemaNuevoMovimiento.safeParse({ motivo: "merma", cantidad: 1, nota: "a".repeat(201) });
+
+        expect(resultado.error?.issues.map(issue => issue.message)).toEqual(["debe tener entre 1 y 200 caracteres"]);
+    });
 });
 
 describe("InventarioEnMemoria", () => {

@@ -233,6 +233,9 @@ importers:
       '@openecommerce/flujos':
         specifier: workspace:*
         version: link:../../packages/flujos
+      '@openecommerce/inventario':
+        specifier: workspace:*
+        version: link:../../packages/modulos/inventario
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2

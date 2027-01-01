@@ -513,4 +513,353 @@ describe('Productos (e2e)', () => {
             }
         });
     });
+
+    describe('POST /productos', () => {
+        const gorra = {
+            nombre: 'Gorra',
+            categoriaId: 8,
+            opciones: [{ nombre: 'Color', valores: ['Negro', 'Rojo'] }],
+            variantes: [
+                { sku: 'GOR-NEG', precio: 1500, opciones: { Color: 'Negro' } },
+                { sku: 'GOR-ROJ', precio: 1500, opciones: { Color: 'Rojo' } },
+            ],
+        };
+
+        it('con datos válidos responde 201 con el producto completo y sus ids', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send(gorra)
+                .expect(201);
+
+            expect(respuesta.body).toEqual({
+                id: 6,
+                nombre: 'Gorra',
+                categoriaId: 8,
+                opciones: [{ nombre: 'Color', valores: ['Negro', 'Rojo'] }],
+                variantes: [
+                    { id: 10, sku: 'GOR-NEG', precio: 1500, opciones: { Color: 'Negro' } },
+                    { id: 11, sku: 'GOR-ROJ', precio: 1500, opciones: { Color: 'Rojo' } },
+                ],
+            });
+        });
+
+        it('el producto creado se puede consultar con GET', async () => {
+            const creado = (await request(app.getHttpServer())
+                .post('/productos')
+                .send(gorra)
+                .expect(201)).body;
+
+            const consulta = await request(app.getHttpServer())
+                .get(`/productos/${creado.id}`)
+                .expect(200);
+
+            expect(consulta.body).toEqual(creado);
+        });
+
+        it('el producto creado sale en el listado', async () => {
+            await request(app.getHttpServer())
+                .post('/productos')
+                .send(gorra)
+                .expect(201);
+
+            const listado = await request(app.getHttpServer())
+                .get('/productos')
+                .expect(200);
+
+            const ids = listado.body.map((p: { id: number }) => p.id);
+            expect(ids).toContain(6);
+        });
+
+        it('ignora el id enviado y devuelve el id que asigna el sistema', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send({ ...gorra, id: 99 })
+                .expect(201);
+
+            expect(respuesta.body.id).toBe(6);
+        });
+
+        it('ignora los campos desconocidos y no los devuelve', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send({ ...gorra, color: 'rojo' })
+                .expect(201);
+
+            expect(respuesta.body).not.toHaveProperty('color');
+        });
+
+        it('con una categoría que no existe responde 404 CATEGORIA_NO_ENCONTRADA', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send({ ...gorra, categoriaId: 999 })
+                .expect(404);
+
+            expect(respuesta.body.codigo).toBe('CATEGORIA_NO_ENCONTRADA');
+            expect(respuesta.body.estado).toBe(404);
+        });
+
+        it('con un SKU que ya usa otro producto responde 409 SKU_OCUPADO', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send({
+                    ...gorra,
+                    variantes: [{ sku: 'CAM-S', precio: 1500, opciones: { Color: 'Negro' } }],
+                })
+                .expect(409);
+
+            expect(respuesta.body.codigo).toBe('SKU_OCUPADO');
+            expect(respuesta.body.estado).toBe(409);
+        });
+
+        it('con un cuerpo vacío responde 400 con un detalle para cada campo obligatorio', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send({})
+                .expect(400);
+
+            expect(respuesta.body.codigo).toBe('VALIDACION_FALLIDA');
+            expect(respuesta.body.detalles.map((d: { campo: string }) => d.campo).sort())
+                .toEqual(['categoriaId', 'nombre', 'opciones', 'variantes']);
+        });
+
+        it('con un precio de 0 responde 400 con un detalle para variantes.0.precio', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send({
+                    ...gorra,
+                    variantes: [{ sku: 'GOR-NEG', precio: 0, opciones: { Color: 'Negro' } }],
+                })
+                .expect(400);
+
+            expect(respuesta.body.codigo).toBe('VALIDACION_FALLIDA');
+            expect(respuesta.body.detalles.map((d: { campo: string }) => d.campo)).toEqual(['variantes.0.precio']);
+        });
+
+        it('con un valor de opción que no existe responde 400 con un detalle para variantes.0.opciones', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send({
+                    ...gorra,
+                    variantes: [{ sku: 'GOR-AZU', precio: 1500, opciones: { Color: 'Azul' } }],
+                })
+                .expect(400);
+
+            expect(respuesta.body.codigo).toBe('VALIDACION_FALLIDA');
+            expect(respuesta.body.detalles.map((d: { campo: string }) => d.campo)).toEqual(['variantes.0.opciones']);
+        });
+
+        it('con una opción repetida responde 400 con el campo y el motivo, y no crea nada', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send({
+                    ...gorra,
+                    opciones: [
+                        { nombre: 'Color', valores: ['Negro', 'Rojo'] },
+                        { nombre: 'Color', valores: ['Negro', 'Rojo'] },
+                    ],
+                })
+                .expect(400);
+
+            expect(respuesta.body.codigo).toBe('VALIDACION_FALLIDA');
+            expect(respuesta.body.detalles).toEqual([
+                { campo: 'opciones.1.nombre', motivo: 'la opción Color está repetida' },
+            ]);
+
+            const listado = await request(app.getHttpServer())
+                .get('/productos')
+                .expect(200);
+
+            const ids = listado.body.map((p: { id: number }) => p.id);
+            expect(ids).toEqual([1, 2, 3, 4, 5]);
+        });
+
+        it('un 400 no crea ningún producto', async () => {
+            await request(app.getHttpServer())
+                .post('/productos')
+                .send({ ...gorra, categoriaId: 0 })
+                .expect(400);
+
+            const listado = await request(app.getHttpServer())
+                .get('/productos')
+                .expect(200);
+
+            const ids = listado.body.map((p: { id: number }) => p.id);
+            expect(ids).toEqual([1, 2, 3, 4, 5]);
+        });
+    });
+
+    describe('DELETE /productos/:id', () => {
+        it('con un producto existente responde 204 sin cuerpo', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .delete('/productos/2')
+                .expect(204);
+
+            expect(respuesta.text).toBe('');
+        });
+
+        it('después de retirarlo, GET responde 404 PRODUCTO_NO_ENCONTRADO', async () => {
+            await request(app.getHttpServer())
+                .delete('/productos/2')
+                .expect(204);
+
+            const respuesta = await request(app.getHttpServer())
+                .get('/productos/2')
+                .expect(404);
+
+            expect(respuesta.body.codigo).toBe('PRODUCTO_NO_ENCONTRADO');
+        });
+
+        it('después de retirarlo, no sale en el listado', async () => {
+            await request(app.getHttpServer())
+                .delete('/productos/2')
+                .expect(204);
+
+            const listado = await request(app.getHttpServer())
+                .get('/productos')
+                .expect(200);
+
+            const ids = listado.body.map((p: { id: number }) => p.id);
+            expect(ids).toEqual([1, 3, 4, 5]);
+        });
+
+        it('con una nota válida responde 204', async () => {
+            await request(app.getHttpServer())
+                .delete('/productos/2?nota=Fin%20de%20temporada')
+                .expect(204);
+        });
+
+        it('con una nota de 200 letras responde 204', async () => {
+            await request(app.getHttpServer())
+                .delete(`/productos/2?nota=${'a'.repeat(200)}`)
+                .expect(204);
+        });
+
+        it('repetir la retirada de un producto ya retirado responde 404', async () => {
+            await request(app.getHttpServer())
+                .delete('/productos/2')
+                .expect(204);
+
+            const respuesta = await request(app.getHttpServer())
+                .delete('/productos/2')
+                .expect(404);
+
+            expect(respuesta.body.codigo).toBe('PRODUCTO_NO_ENCONTRADO');
+        });
+
+        it('con un producto que no existe responde 404 PRODUCTO_NO_ENCONTRADO', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .delete('/productos/999')
+                .expect(404);
+
+            expect(respuesta.body.codigo).toBe('PRODUCTO_NO_ENCONTRADO');
+            expect(respuesta.body.estado).toBe(404);
+        });
+
+        it('con un id con formato no válido responde 400 con un detalle para id', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .delete('/productos/abc')
+                .expect(400);
+
+            expect(respuesta.body.codigo).toBe('VALIDACION_FALLIDA');
+            expect(respuesta.body.detalles.map((d: { campo: string }) => d.campo)).toEqual(['id']);
+        });
+
+        it('con una nota vacía responde 400 y el producto sigue existiendo', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .delete('/productos/2?nota=')
+                .expect(400);
+
+            expect(respuesta.body.detalles.map((d: { campo: string }) => d.campo)).toEqual(['nota']);
+
+            await request(app.getHttpServer())
+                .get('/productos/2')
+                .expect(200);
+        });
+
+        it('con una nota de más de 200 letras responde 400 y el producto sigue existiendo', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .delete(`/productos/2?nota=${'a'.repeat(201)}`)
+                .expect(400);
+
+            expect(respuesta.body.detalles.map((d: { campo: string }) => d.campo)).toEqual(['nota']);
+
+            await request(app.getHttpServer())
+                .get('/productos/2')
+                .expect(200);
+        });
+
+        it('con una nota vacía responde 400 con el motivo de longitud de la nota', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .delete('/productos/2?nota=')
+                .expect(400);
+
+            expect(respuesta.body.detalles).toEqual([
+                { campo: 'nota', motivo: 'debe tener entre 1 y 200 caracteres' },
+            ]);
+        });
+
+        it('con una nota de 201 letras responde 400 con el motivo de longitud de la nota', async () => {
+            const respuesta = await request(app.getHttpServer())
+                .delete(`/productos/2?nota=${'a'.repeat(201)}`)
+                .expect(400);
+
+            expect(respuesta.body.detalles).toEqual([
+                { campo: 'nota', motivo: 'debe tener entre 1 y 200 caracteres' },
+            ]);
+        });
+
+        it('el SKU de un producto retirado responde 409 SKU_OCUPADO al crear otro', async () => {
+            await request(app.getHttpServer())
+                .delete('/productos/5')
+                .expect(204);
+
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send({
+                    nombre: 'Camiseta nueva',
+                    categoriaId: 2,
+                    opciones: [],
+                    variantes: [{ sku: 'CAM-BAS', precio: 1290, opciones: {} }],
+                })
+                .expect(409);
+
+            expect(respuesta.body.codigo).toBe('SKU_OCUPADO');
+        });
+
+        it('tras retirar el último producto, su id no se reutiliza al crear otro', async () => {
+            await request(app.getHttpServer())
+                .delete('/productos/5')
+                .expect(204);
+
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send({
+                    nombre: 'Camiseta nueva',
+                    categoriaId: 2,
+                    opciones: [],
+                    variantes: [{ sku: 'CAM-NUEVA', precio: 1290, opciones: {} }],
+                })
+                .expect(201);
+
+            expect(respuesta.body.id).toBe(6);
+        });
+
+        it('tras retirar el último producto, el id de su variante no se reutiliza al crear otro', async () => {
+            await request(app.getHttpServer())
+                .delete('/productos/5')
+                .expect(204);
+
+            const respuesta = await request(app.getHttpServer())
+                .post('/productos')
+                .send({
+                    nombre: 'Camiseta nueva',
+                    categoriaId: 2,
+                    opciones: [],
+                    variantes: [{ sku: 'CAM-NUEVA', precio: 1290, opciones: {} }],
+                })
+                .expect(201);
+
+            expect(respuesta.body.variantes[0].id).toBe(10);
+        });
+    });
 });

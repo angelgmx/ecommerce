@@ -14,17 +14,20 @@ export class ErroresHttpFilter implements ExceptionFilter {
         if (error instanceof HttpException) {
             estado = error.getStatus();
             const cuerpo = error.getResponse();
-            if (typeof cuerpo === "object" && cuerpo !== null && "codigo" in cuerpo) {
+            if (
+                estado !== HttpStatus.UNSUPPORTED_MEDIA_TYPE
+                && typeof cuerpo === "object" && cuerpo !== null && "codigo" in cuerpo
+            ) {
                 respuesta.status(estado).json(cuerpo);
                 return;
             }
-        } else if (
-            typeof error === "object" && error !== null
-            && (("status" in error && error.status === HttpStatus.PAYLOAD_TOO_LARGE)
-                || ("statusCode" in error && error.statusCode === HttpStatus.PAYLOAD_TOO_LARGE))
-        ) {
+        } else if (typeof error === "object" && error !== null) {
             // El lector del cuerpo también puede entregar su error directamente.
-            estado = HttpStatus.PAYLOAD_TOO_LARGE;
+            if ("status" in error && esErrorDePeticion(error.status)) {
+                estado = error.status;
+            } else if ("statusCode" in error && esErrorDePeticion(error.statusCode)) {
+                estado = error.statusCode;
+            }
         }
 
         if (estado === HttpStatus.BAD_REQUEST) {
@@ -54,6 +57,24 @@ export class ErroresHttpFilter implements ExceptionFilter {
             return;
         }
 
+        if (estado === HttpStatus.UNSUPPORTED_MEDIA_TYPE) {
+            respuesta.status(estado).json({
+                codigo: "FORMATO_NO_ADMITIDO",
+                mensaje: "El formato o la codificación de la petición no está admitido",
+                estado,
+            });
+            return;
+        }
+
+        if (esErrorDePeticion(estado)) {
+            respuesta.status(estado).json({
+                codigo: "PETICION_NO_VALIDA",
+                mensaje: "La petición no se puede procesar",
+                estado,
+            });
+            return;
+        }
+
         if (error instanceof Error) {
             this.logger.error(error.message, error.stack);
         } else {
@@ -67,4 +88,8 @@ export class ErroresHttpFilter implements ExceptionFilter {
             estado,
         });
     }
+}
+
+function esErrorDePeticion(estado: unknown): estado is number {
+    return typeof estado === "number" && Number.isInteger(estado) && estado >= 400 && estado < 500;
 }

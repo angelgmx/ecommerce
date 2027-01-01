@@ -27,6 +27,7 @@
     "@openecommerce/catalogo": "workspace:*",
     "@openecommerce/compartido": "workspace:*",
     "@openecommerce/flujos": "workspace:*",
+    "@openecommerce/inventario": "workspace:*",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "zod": "catalog:"

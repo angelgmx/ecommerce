@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { Logger, type ArgumentsHost } from "@nestjs/common";
-import { ErrorCategoria, ProductoNoEncontrado } from "@openecommerce/catalogo";
+import { ErrorCategoria, ProductoNoEncontrado, SkuOcupado } from "@openecommerce/catalogo";
+import { ProductoConPedidosPendientes } from "@openecommerce/flujos";
+import { StockInsuficiente } from "@openecommerce/inventario";
 import { ErroresCatalogoFilter } from "./errores-catalogo.filter.js";
 
 /**
@@ -95,5 +97,60 @@ describe("ErroresCatalogoFilter", () => {
         expect(JSON.stringify(respuesta.json.mock.calls)).not.toContain(error.message);
         expect(registro).toHaveBeenCalledTimes(1);
         expect(registro).toHaveBeenCalledWith(error.message, error.stack);
+    });
+
+    it("un SkuOcupado responde 409 SKU_OCUPADO", () => {
+        // 1. Preparar: el filtro, un host falso y el error de un SKU repetido
+        const filtro = new ErroresCatalogoFilter();
+        const { host, respuesta } = crearHostFalso();
+        const error = new SkuOcupado("CAM-S");
+
+        // 2. Ejecutar: el filtro recibe el error
+        filtro.catch(error, host);
+
+        // 3. Comprobar: se responde 409 con el código SKU_OCUPADO y el SKU en el mensaje
+        expect(respuesta.status).toHaveBeenCalledWith(409);
+        expect(respuesta.json).toHaveBeenCalledWith({
+            codigo: "SKU_OCUPADO",
+            mensaje: "El SKU CAM-S está repetido en la petición o ya se ha usado en el catálogo",
+            estado: 409,
+        });
+    });
+
+    it("un ProductoConPedidosPendientes responde 409 PEDIDOS_PENDIENTES con la lista de pedidos", () => {
+        // 1. Preparar: el filtro, un host falso y el error de un producto con dos pedidos pagados
+        const filtro = new ErroresCatalogoFilter();
+        const { host, respuesta } = crearHostFalso();
+        const error = new ProductoConPedidosPendientes(1, ["p-1", "p-2"]);
+
+        // 2. Ejecutar: el filtro recibe el error
+        filtro.catch(error, host);
+
+        // 3. Comprobar: se responde 409 con el código PEDIDOS_PENDIENTES y los dos pedidos
+        expect(respuesta.status).toHaveBeenCalledWith(409);
+        expect(respuesta.json).toHaveBeenCalledWith({
+            codigo: "PEDIDOS_PENDIENTES",
+            mensaje: error.message,
+            estado: 409,
+            pedidos: ["p-1", "p-2"],
+        });
+    });
+
+    it("un StockInsuficiente responde 409 STOCK_INSUFICIENTE", () => {
+        // 1. Preparar: el filtro, un host falso y el error de una variante sin unidades disponibles
+        const filtro = new ErroresCatalogoFilter();
+        const { host, respuesta } = crearHostFalso();
+        const error = new StockInsuficiente(7, "La variante 7 tiene 0 unidades disponibles");
+
+        // 2. Ejecutar: el filtro recibe el error
+        filtro.catch(error, host);
+
+        // 3. Comprobar: se responde 409 con el código STOCK_INSUFICIENTE y el mensaje del error
+        expect(respuesta.status).toHaveBeenCalledWith(409);
+        expect(respuesta.json).toHaveBeenCalledWith({
+            codigo: "STOCK_INSUFICIENTE",
+            mensaje: "La variante 7 tiene 0 unidades disponibles",
+            estado: 409,
+        });
     });
 });
