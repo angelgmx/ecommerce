@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { describirVariante, EsquemaNuevoProducto, type Producto } from "../producto.ts";
+import { describirVariante, EsquemaEdicionProducto, EsquemaNuevoProducto, type Producto } from "../producto.ts";
 
 const camiseta = {
     nombre: "Camiseta",
@@ -63,6 +63,54 @@ describe("EsquemaNuevoProducto", () => {
             { sku: "CAM-S", precio: 1990, opciones: { Talla: "S", Color: "Negro" } },
             { sku: "CAM-S2", precio: 1990, opciones: { Color: "Negro", Talla: "S" } },
         ])).toEqual(["variantes.1.opciones: otra variante ya tiene esta combinación"]);
+    });
+
+    it("rechaza un nombre de solo espacios", () => {
+        const resultado = EsquemaNuevoProducto.safeParse({
+            ...camiseta,
+            nombre: "   ",
+            variantes: [{ sku: "CAM-S", precio: 1990, opciones: { Talla: "S", Color: "Negro" } }],
+        });
+
+        expect(resultado.success).toBe(false);
+    });
+
+    it("guarda el nombre recortado de los espacios de los bordes", () => {
+        const resultado = EsquemaNuevoProducto.parse({
+            ...camiseta,
+            nombre: "  Camiseta  ",
+            variantes: [{ sku: "CAM-S", precio: 1990, opciones: { Talla: "S", Color: "Negro" } }],
+        });
+
+        expect(resultado.nombre).toBe("Camiseta");
+    });
+});
+
+describe("EsquemaEdicionProducto", () => {
+    it("acepta un solo campo", () => {
+        expect(EsquemaEdicionProducto.safeParse({ nombre: "Camiseta larga" }).success).toBe(true);
+    });
+
+    it("rechaza un nombre de solo espacios", () => {
+        expect(EsquemaEdicionProducto.safeParse({ nombre: "   " }).success).toBe(false);
+    });
+
+    it("descarta id, opciones, variantes y los campos desconocidos", () => {
+        const resultado = EsquemaEdicionProducto.parse({
+            nombre: "Camiseta larga",
+            id: 9,
+            opciones: [{ nombre: "Color", valores: ["Negro"] }],
+            variantes: [{ sku: "CAM-S", precio: 1990, opciones: { Color: "Negro" } }],
+            color: "rojo",
+        });
+
+        expect(resultado).toEqual({ nombre: "Camiseta larga" });
+    });
+
+    it("rechaza un categoriaId que no es un entero positivo", () => {
+        for (const categoriaId of [0, -1, 1.5]) {
+            expect(EsquemaEdicionProducto.safeParse({ categoriaId }).success).toBe(false);
+        }
     });
 });
 

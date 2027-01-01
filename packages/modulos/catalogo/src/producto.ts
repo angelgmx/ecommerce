@@ -68,7 +68,7 @@ function validarVariantes(producto: ProductoConVariantes, ctx: z.RefinementCtx):
 
 const CamposProducto = z.object({
     id: z.number().int().positive(),
-    nombre: z.string().min(1),
+    nombre: z.string().trim().min(1),
     descripcion: z.string().trim().min(1).optional(),
     categoriaId: z.number().int().positive(),
     opciones: z.array(EsquemaOpcion).max(3),
@@ -82,6 +82,11 @@ export const EsquemaNuevoProducto = CamposProducto.omit({ id: true })
     .extend({ variantes: z.array(EsquemaNuevaVariante).min(1).max(100) })
     .superRefine(validarVariantes);
 
+/** Lo que se puede editar de un producto, todo opcional. Las opciones y las variantes se editan aparte. */
+export const EsquemaEdicionProducto = CamposProducto
+    .pick({ nombre: true, descripcion: true, categoriaId: true })
+    .partial();
+
 /** Todo de solo lectura, también lo que va dentro: un producto no se modifica, se crea otro (ADR-0003). */
 type SoloLectura<T> = T extends (infer Elemento)[]
     ? readonly SoloLectura<Elemento>[]
@@ -93,6 +98,7 @@ export type Opcion = SoloLectura<z.infer<typeof EsquemaOpcion>>;
 export type Variante = SoloLectura<z.infer<typeof EsquemaVariante>>;
 export type Producto = SoloLectura<z.infer<typeof EsquemaProducto>>;
 export type NuevoProducto = SoloLectura<z.infer<typeof EsquemaNuevoProducto>>;
+export type EdicionProducto = SoloLectura<z.infer<typeof EsquemaEdicionProducto>>;
 export type NuevaVariante = SoloLectura<z.infer<typeof EsquemaNuevaVariante>>;
 
 /** Los valores de la variante en el orden de las opciones del producto: «M / Negro». Vacío si no tiene opciones. */

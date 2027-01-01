@@ -42,7 +42,7 @@ Un paquete por módulo ([ADR-0008](../adr/0008-monolito-modular.md)). Un módulo
 
 | Paquete | Archivos | Responsabilidad |
 | --- | --- | --- |
-| `catalogo` | `producto.ts`, `producto-entrada.ts`, `catalogo.ts`, `catalogo-remoto.ts`, `categorias.ts`, `referencias.ts` | Producto y variantes, entrada desde JSON, consultas, alta de productos, árbol de categorías y referencias de variantes que nunca se borran |
+| `catalogo` | `producto.ts`, `producto-entrada.ts`, `catalogo.ts`, `datos-de-ejemplo.ts`, `crear-producto.ts`, `editar-producto.ts`, `catalogo-remoto.ts`, `categorias.ts`, `referencias.ts` | Producto y variantes, entrada desde JSON, datos de ejemplo, consultas, alta y edición de productos, árbol de categorías y referencias de variantes que nunca se borran |
 | `inventario` | `inventario.ts` | Existencias de cada variante y movimientos que las explican, también al retirarla |
 | `carritos` | `carrito.ts` | Añadir, quitar y cambiar cantidad, sin estado mutable |
 | `pedidos` | `pedido.ts` | El pedido y su ciclo de vida: `pendiente → pagado → enviado` |
