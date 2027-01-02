@@ -1,3 +1,5 @@
+import { EsquemaEdicionProducto } from "@openecommerce/catalogo";
+import { EsquemaNuevoMovimiento } from "@openecommerce/inventario";
 import { z } from "zod";
 import { EsquemaId } from "../comun/esquema-id.js";
 
@@ -12,5 +14,18 @@ export const EsquemaConsultaProductos = z.object({
     categoriaId: EsquemaId.optional(),
 });
 
+/** Exige al menos un campo editable en el cuerpo de la petición. */
+export const EsquemaCuerpoEdicion = EsquemaEdicionProducto.refine(
+    (cambios) => Object.keys(cambios).length > 0,
+    { error: "indica al menos un campo para editar" },
+);
+
+/** Valida la nota opcional con las mismas reglas que los movimientos de inventario. */
+export const EsquemaConsultaRetirada = z.object({
+    nota: EsquemaNuevoMovimiento.shape.nota,
+});
+
 export type ParametrosProducto = z.output<typeof EsquemaParametrosProducto>;
 export type ConsultaProductos = z.output<typeof EsquemaConsultaProductos>;
+export type CuerpoEdicion = z.output<typeof EsquemaCuerpoEdicion>;
+export type ConsultaRetirada = z.output<typeof EsquemaConsultaRetirada>;

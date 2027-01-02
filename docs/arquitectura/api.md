@@ -20,8 +20,9 @@ Todas las respuestas de error tienen la misma forma:
 
 - `codigo`: identificador fijo del error, en mayúsculas con guiones bajos (`CUPON_NO_VALIDO`). Es lo que lee el front para decidir qué hacer.
 - `mensaje`: qué ha fallado, para una persona.
-- `estado`: el código HTTP de la respuesta (`400`, `404`, `409` o `500`).
-- `detalles` *(opcional)*: en los errores de validación, la lista de campos que fallan y por qué.
+- `estado`: el código HTTP de la respuesta (por ejemplo, `400`, `404`, `409`, `413`, `415` o `500`).
+- `pedidos` *(solo en `PEDIDOS_PENDIENTES`)*: la lista de identificadores de los pedidos pagados sin enviar.
+- `detalles` *(opcional)*: en los errores de validación, la lista de campos que fallan y por qué. `campo` vale `cuerpo` cuando falla el cuerpo entero y se devuelven como máximo 50 detalles.
 
 Error de validación:
 
@@ -47,13 +48,18 @@ Error del dominio:
 }
 ```
 
-## Errores del dominio
+## Códigos de error
 
-Cada error de los módulos y los flujos se traduce a un código HTTP en un solo sitio, el filtro de excepciones. Cualquier error que no esté en esta tabla responde `500` con el código `ERROR_INTERNO` y sin detalles.
+Los filtros de excepciones traducen los errores al formato de la API. Los errores HTTP `4xx` sin código específico conservan su estado con `PETICION_NO_VALIDA`. Los fallos inesperados del servidor responden `500` con `ERROR_INTERNO` y sin detalles.
 
 | Error                                 | `codigo`                 | HTTP  | Cuándo                                                                                | Por qué ese código                                                                                |
 | ------------------------------------- | ------------------------ | ----- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Validación de Zod                     | `VALIDACION_FALLIDA`     | `400` | Falta un campo o un valor no cumple el esquema                                        | La petición está mal formada; repetirla igual fallará siempre                                     |
+| Petición mal formada *(API)*          | `PETICION_MAL_FORMADA`   | `400` | El JSON está roto o la dirección está mal codificada                                  | La API no puede leer la petición                                                                 |
+| Ruta no encontrada *(API)*            | `RUTA_NO_ENCONTRADA`    | `404` | La dirección no existe en la API                                                      | Ninguna ruta corresponde a la petición                                                           |
+| Cuerpo demasiado grande *(API)*       | `CUERPO_DEMASIADO_GRANDE` | `413` | El cuerpo supera el límite que admite la API                                        | La API rechaza el cuerpo antes de validar sus campos                                             |
+| Formato no admitido *(API)* | `FORMATO_NO_ADMITIDO` | `415` | El formato o la codificación de la petición no está admitido | La API no puede leer la petición con ese formato o codificación |
+| Otro error de petición *(API)* | `PETICION_NO_VALIDA` | `4xx` original | La petición no se puede procesar | Se conserva el estado HTTP del error |
 | `CuponNoValido`                       | `CUPON_NO_VALIDO`        | `400` | El cupón de la query no existe, está pausado, ha caducado o el subtotal no llega al mínimo; el `motivo` dice cuál | Es un valor no válido de la petición, como un `orden` desconocido; no es el recurso de la ruta    |
 | `ProductoNoEncontrado`                | `PRODUCTO_NO_ENCONTRADO` | `404` | El producto no existe en el catálogo, o no existe la variante que se pide desde un carrito o el inventario | Es el mismo hecho en todos los casos: un solo error, del catálogo                                   |
 | `ErrorCarrito` · `CANTIDAD_NO_VALIDA` | `CANTIDAD_NO_VALIDA`     | `400` | La cantidad no es un entero mayor que 0 al añadir, o mayor o igual que 0 al cambiarla | Es un valor incorrecto de la petición; Zod lo para antes y el núcleo lo repite por seguridad      |
@@ -64,7 +70,7 @@ Cada error de los módulos y los flujos se traduce a un código HTTP en un solo 
 | `SkuOcupado`                          | `SKU_OCUPADO`            | `409` | El SKU ya lo usa otra variante, aunque esté retirada                                  | La petición es correcta, pero choca con lo que ya existe                                          |
 | `ProductoConPedidosPendientes`        | `PEDIDOS_PENDIENTES`     | `409` | Se retira un producto que está en pedidos pagados sin enviar                          | Podrá retirarse cuando se envíen; el cuerpo lista los pedidos                                     |
 
-Todos salen de los módulos o los flujos salvo el marcado *(API)*. `ErrorCarrito` lleva un campo `motivo` con una unión de literales: el filtro lo trata con un `switch` y TypeScript avisa si aparece un motivo sin traducir. `ErrorPedido` entra en la tabla en la fase 5.
+`ErrorCarrito` lleva un campo `motivo` con una unión de literales: el filtro lo trata con un `switch` y TypeScript avisa si aparece un motivo sin traducir. `ErrorPedido` entra en la tabla en la fase 5.
 
 ## Endpoints
 
@@ -80,17 +86,20 @@ Los parámetros con `?` son opcionales. Los de ruta van entre llaves en la propi
 | `201`  | Creado                                            | Crear un carrito            |
 | `204`  | Correcto, sin respuesta                           | Retirar un producto         |
 | `400`  | Petición no válida: formato o valores incorrectos | Añadir con `cantidad` `0`   |
-| `404`  | El recurso no existe                              | `/productos/999`            |
+| `404`  | La ruta o el recurso no existe                     | `/productos/999`            |
 | `409`  | Conflicto con el estado actual                    | Cantidad mayor que el stock |
+| `413`  | El cuerpo supera el límite de tamaño              | JSON demasiado grande      |
 
 ### Operaciones
+
+Los errores `413` y `415` pueden darse en cualquier petición con cuerpo.
 
 | RF  | Operación                        | Método   | Ruta                                 | Query                  | Cuerpo                                       | Éxito          | Errores             |
 | --- | -------------------------------- | -------- | ------------------------------------ | ---------------------- | -------------------------------------------- | -------------- | ------------------- |
 | 01  | Listar el catálogo               | `GET`    | `/productos`                         | `categoriaId?`, `orden?` | —                                            | `200` lista de productos | `400`, `404` |
 | 02  | Consultar un producto            | `GET`    | `/productos/{id}`                    | —                      | —                                            | `200` producto | `400`, `404`        |
-| 03  | Crear un producto                | `POST`   | `/productos`                         | —                      | `nombre`, `descripcion?`, `categoriaId`, `opciones`, `variantes` | `201` producto | `400`, `404`, `409` |
-| 04  | Editar un producto               | `PATCH`  | `/productos/{id}`                    | —                      | `nombre?`, `descripcion?`, `categoriaId?`    | `200` producto | `400`, `404`        |
+| 03  | Crear un producto                | `POST`   | `/productos`                         | —                      | `nombre`, `descripcion?`, `categoriaId`, `opciones`, `variantes` | `201` producto | `400`, `404`, `409`, `413` |
+| 04  | Editar un producto               | `PATCH`  | `/productos/{id}`                    | —                      | `nombre?`, `descripcion?`, `categoriaId?`    | `200` producto | `400`, `404`, `413` |
 | 05  | Retirar un producto              | `DELETE` | `/productos/{id}`                    | `nota?`                | —                                            | `204`          | `400`, `404`, `409` |
 | 06  | Crear un carrito                 | `POST`   | `/carritos`                          | —                      | —                                            | `201` carrito  | —                   |
 | 07  | Consultar un carrito             | `GET`    | `/carritos/{id}`                     | —                      | —                                            | `200` carrito  | `400`, `404`        |
@@ -124,9 +133,9 @@ Un producto es la ficha, y sus variantes son lo que se vende, cada una con su SK
 
 - **Listar (RF-01):** devuelve una lista de productos con la misma forma que RF-02. `categoriaId` incluye las subcategorías: «Ropa» devuelve también las camisetas. Una categoría sin productos devuelve `[]`: no encontrar nada no es un error. Una categoría que no existe responde `404` `CATEGORIA_NO_ENCONTRADA`, igual que al crear un producto con ella. `orden` acepta `precio` y `-precio` y ordena por el precio «desde», el de la variante más barata; sin él, por `id`. A igual precio, desempata por `id`.
 - **Consultar (RF-02):** devuelve el producto con sus opciones y sus variantes. El `id` con formato no válido responde `400`; si no existe, `404`.
-- **Crear (RF-03):** los `id` del producto y de las variantes los asigna el sistema, y nunca se reutilizan ([ADR-0011](../adr/0011-productos-retirados.md)). `nombre` no puede estar vacío; `categoriaId` tiene que ser una categoría que exista, y si no, `404`. Puede tener hasta 3 opciones y de 1 a 100 variantes, con las reglas del [ADR-0009](../adr/0009-variantes.md): cada variante da un valor de la lista a cada opción y no hay dos con la misma combinación. `precio` es un entero en céntimos mayor que 0. Un SKU que ya se usó, aunque sea en un producto retirado, responde `409`.
-- **Editar (RF-04):** cambia solo los campos enviados, con las mismas reglas que al crear. Las opciones y las variantes no se editan aquí. Un cuerpo vacío responde `400`.
-- **Retirar (RF-05):** borra el producto del catálogo; su historial y las referencias de sus variantes se quedan ([ADR-0011](../adr/0011-productos-retirados.md)). El stock que queda en cada variante sale con un movimiento `retirada`, con la `nota` si llega. Si el producto está en un pedido pagado sin enviar, `409`. Los carritos que lo tenían no lo suman en el total, y el checkout los rechaza.
+- **Crear (RF-03):** los `id` del producto y de las variantes los asigna el sistema, y nunca se reutilizan ([ADR-0011](../adr/0011-productos-retirados.md)). `nombre` admite de 1 a 200 caracteres y `descripcion`, si se envía, de 1 a 5000. Si `categoriaId` no existe, responde `404`. Puede tener hasta 3 opciones y de 1 a 100 variantes, con las reglas del [ADR-0009](../adr/0009-variantes.md): cada variante da un valor de la lista a cada opción y no hay dos con la misma combinación. El nombre y cada valor de una opción admiten de 1 a 50 caracteres, con hasta 100 valores por opción. Tras quitar los espacios de los extremos, los nombres de opción no pueden repetirse en el producto ni los valores dentro de una opción. `precio` es un entero de 1 a 100.000.000 céntimos. El SKU admite hasta 64 caracteres. Un SKU que ya se usó, aunque sea en un producto retirado, responde `409`. Cada variante se da de alta con stock inicial `0`.
+- **Editar (RF-04):** cambia solo los campos enviados, con las mismas reglas que al crear, incluidos los máximos de 200 caracteres para `nombre` y 5000 para `descripcion`. Enviar `descripcion: null` borra la descripción y el producto devuelto omite ese campo. Las opciones y las variantes no se editan aquí. Un cuerpo vacío responde `400`.
+- **Retirar (RF-05):** borra el producto del catálogo; su historial y las referencias de sus variantes se quedan ([ADR-0011](../adr/0011-productos-retirados.md)). El stock que queda en cada variante sale con un movimiento `retirada`, con la `nota` si llega. La nota admite de 1 a 200 caracteres tras quitar los espacios de los extremos. Si el producto está en un pedido pagado sin enviar, responde `409` con `PEDIDOS_PENDIENTES` y la lista `pedidos`. Si alguna variante tiene unidades reservadas, responde `409` con `STOCK_INSUFICIENTE`. Los carritos que lo tenían no lo suman en el total, y el checkout los rechaza.
 
 ## Inventario
 

@@ -1,15 +1,19 @@
 import { Catch, Logger, type ArgumentsHost, type ExceptionFilter } from "@nestjs/common";
 import type { Response } from "express";
-import { ProductoNoEncontrado, ErrorCategoria } from "@openecommerce/catalogo";
+import { ProductoNoEncontrado, ErrorCategoria, SkuOcupado } from "@openecommerce/catalogo";
+import { ProductoConPedidosPendientes } from "@openecommerce/flujos";
+import { StockInsuficiente } from "@openecommerce/inventario";
 
-/** Traduce los errores del catálogo a respuestas HTTP. */
-@Catch(ProductoNoEncontrado, ErrorCategoria) // qué error recoge
+type ErrorCatalogo = ProductoNoEncontrado | ErrorCategoria | SkuOcupado | ProductoConPedidosPendientes | StockInsuficiente;
+
+/** Traduce los errores de las rutas de productos a HTTP, incluidos los de inventario y retirada. */
+@Catch(ProductoNoEncontrado, ErrorCategoria, SkuOcupado, ProductoConPedidosPendientes, StockInsuficiente) // qué error recoge
 export class ErroresCatalogoFilter implements ExceptionFilter {
     // Identifica este filtro en los registros del servidor.
     private readonly logger = new Logger(ErroresCatalogoFilter.name);
 
     /** Envía al cliente el estado y el cuerpo de la respuesta de error. */
-    catch(error: ProductoNoEncontrado | ErrorCategoria, host: ArgumentsHost): void {
+    catch(error: ErrorCatalogo, host: ArgumentsHost): void {
         // la respuesta que se va a enviar al cliente
         const respuesta = host.switchToHttp().getResponse<Response>();
 
@@ -23,7 +27,35 @@ export class ErroresCatalogoFilter implements ExceptionFilter {
             return;
         }
 
-        // La categoría usada para filtrar los productos no existe.
+        if (error instanceof SkuOcupado) {
+            respuesta.status(409).json({
+                codigo: "SKU_OCUPADO",
+                mensaje: `El SKU ${error.sku} está repetido en la petición o ya se ha usado en el catálogo`,
+                estado: 409,
+            });
+            return;
+        }
+
+        if (error instanceof ProductoConPedidosPendientes) {
+            respuesta.status(409).json({
+                codigo: "PEDIDOS_PENDIENTES",
+                mensaje: error.message,
+                estado: 409,
+                pedidos: error.pedidos,
+            });
+            return;
+        }
+
+        if (error instanceof StockInsuficiente) {
+            respuesta.status(409).json({
+                codigo: "STOCK_INSUFICIENTE",
+                mensaje: error.message,
+                estado: 409,
+            });
+            return;
+        }
+
+        // La categoría indicada no existe.
         if (error.motivo === "NO_ENCONTRADA") {
             respuesta.status(404).json({
                 codigo: "CATEGORIA_NO_ENCONTRADA",

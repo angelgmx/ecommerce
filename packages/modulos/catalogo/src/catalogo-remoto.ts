@@ -4,7 +4,8 @@
  */
 
 import { ProductoNoEncontrado, type Producto } from "./producto.ts";
-import { catalogo, buscarPorId } from "./catalogo.ts";
+import { buscarPorId } from "./catalogo.ts";
+import { catalogo } from "./datos-de-ejemplo.ts";
 
 /** Devuelve una promesa que se cumple pasados `ms` milisegundos. No da ningún valor. */
 function esperar(ms: number): Promise<void> {

@@ -1,11 +1,17 @@
-import { Controller, Get, Param, Query, UseFilters } from "@nestjs/common";
-import type { Producto } from "@openecommerce/catalogo";
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseFilters } from "@nestjs/common";
+import { EsquemaNuevoProducto } from "@openecommerce/catalogo";
+import type { NuevoProducto, Producto } from "@openecommerce/catalogo";
 import { ErroresCatalogoFilter } from "./errores-catalogo.filter.js";
-import { EsquemaConsultaProductos, EsquemaParametrosProducto } from "./productos.esquemas.js";
-import type { ConsultaProductos, ParametrosProducto } from "./productos.esquemas.js";
+import {
+    EsquemaConsultaProductos,
+    EsquemaConsultaRetirada,
+    EsquemaCuerpoEdicion,
+    EsquemaParametrosProducto,
+} from "./productos.esquemas.js";
+import type { ConsultaProductos, ConsultaRetirada, CuerpoEdicion, ParametrosProducto } from "./productos.esquemas.js";
 import { ProductosService } from "./productos.service.js";
 
-/** Expone las consultas del catálogo de productos. */
+/** Expone las rutas de lectura y escritura del catálogo de productos. */
 @Controller("productos")
 @UseFilters(ErroresCatalogoFilter)
 export class ProductosController {
@@ -28,5 +34,30 @@ export class ProductosController {
     @Get(":id")
     buscarPorId(@Param({ schema: EsquemaParametrosProducto }) parametros: ParametrosProducto): Producto {
         return this.productoService.buscarPorId(parametros.id);
+    }
+
+    /** Devuelve el producto creado con los identificadores asignados. */
+    @Post()
+    crear(@Body({ schema: EsquemaNuevoProducto }) cuerpo: NuevoProducto): Producto {
+        return this.productoService.crear(cuerpo);
+    }
+
+    /** Devuelve el producto tras actualizar los campos enviados. */
+    @Patch(":id")
+    editar(
+        @Param({ schema: EsquemaParametrosProducto }) parametros: ParametrosProducto,
+        @Body({ schema: EsquemaCuerpoEdicion }) cuerpo: CuerpoEdicion,
+    ): Producto {
+        return this.productoService.editar(parametros.id, cuerpo);
+    }
+
+    /** Retira el producto y responde sin cuerpo. */
+    @Delete(":id")
+    @HttpCode(204)
+    retirar(
+        @Param({ schema: EsquemaParametrosProducto }) parametros: ParametrosProducto,
+        @Query({ schema: EsquemaConsultaRetirada }) consulta: ConsultaRetirada,
+    ): void {
+        this.productoService.retirar(parametros.id, consulta.nota);
     }
 }

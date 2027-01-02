@@ -11,6 +11,8 @@ export const MOTIVOS_MANUALES = ["reposicion", "devolucion", "merma", "recuento"
 
 export const EsquemaMotivo = z.enum(["alta", "retirada", ...MOTIVOS_MANUALES]);
 
+const MOTIVO_NOTA_INVALIDA = "debe tener entre 1 y 200 caracteres";
+
 /**
  * Lo que llega de fuera para registrar un movimiento.
  * `cantidad` nunca lleva signo: el motivo decide si suma, resta o fija.
@@ -21,7 +23,10 @@ export const EsquemaNuevoMovimiento = z
     .object({
         motivo: z.enum(MOTIVOS_MANUALES),
         cantidad: z.number().int().nonnegative(),
-        nota: z.string().trim().min(1).max(200).optional(),
+        nota: z.string({ error: MOTIVO_NOTA_INVALIDA }).trim()
+            .min(1, { error: MOTIVO_NOTA_INVALIDA })
+            .max(200, { error: MOTIVO_NOTA_INVALIDA })
+            .optional(),
         referencia: z.string().trim().min(1).max(100).optional(),
     })
     .refine(m => m.motivo === "recuento" || m.cantidad > 0, {
