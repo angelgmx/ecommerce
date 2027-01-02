@@ -67,8 +67,8 @@ Cada tarea se desarrolla en su propia rama y entra en `main` mediante pull reque
 | --- | --- | --- |
 | [2.1](#21--contrato-de-la-api) | Contrato de la API | ✅ [#1](https://github.com/angelgmx/ecommerce/pull/1) |
 | [2.2](#22--monorepo) | Monorepo con pnpm | ✅ [#2](https://github.com/angelgmx/ecommerce/pull/2) |
-| [2.3](#23--catálogo-lectura) | Catálogo: lectura | ⬜ |
-| [2.4](#24--catálogo-escritura) | Catálogo: escritura | ⬜ |
+| [2.3](#23--catálogo-lectura) | Catálogo: lectura | ✅ [#8](https://github.com/angelgmx/ecommerce/pull/8) |
+| [2.4](#24--catálogo-escritura) | Catálogo: escritura | ✅ [#9](https://github.com/angelgmx/ecommerce/pull/9) |
 | [2.5](#25--errores-coherentes) | Errores coherentes | ⬜ |
 | [2.6](#26--carrito) | Carrito | ⬜ |
 | [2.7](#27--configuración-y-documentación) | Configuración y OpenAPI | ⬜ |
@@ -79,7 +79,7 @@ Cada tarea se desarrolla en su propia rama y entra en `main` mediante pull reque
 
 > Diseñar la API antes de implementarla.
 
-**Entregable:** [`docs/arquitectura/api.md`](../arquitectura/api.md) con, para cada requisito, método, ruta, cuerpo de entrada, respuesta, códigos de estado y ejemplos. Incluye el formato común de error y la tabla que relaciona cada error del dominio con su código HTTP.
+**Entregable:** el contrato, hoy repartido entre [`api.md`](../arquitectura/api.md) (lo disponible) y [`api-inventario-y-carrito.md`](../propuestas/api-inventario-y-carrito.md) (lo pendiente), con, para cada requisito, método, ruta, cuerpo de entrada, respuesta, códigos de estado y ejemplos. Incluye el formato común de error y la tabla que relaciona cada error del dominio con su código HTTP.
 
 - [x] Cubre RF-01 a RF-11 (RF-12 a RF-14, del inventario, añadidos con el [ADR-0010](../adr/0010-inventario.md)).
 - [x] Los recursos se nombran como sustantivos en plural y en el idioma del dominio.
@@ -101,18 +101,18 @@ Cada tarea se desarrolla en su propia rama y entra en `main` mediante pull reque
 
 **Entregable:** módulo `productos` con controlador y servicio que implementan RF-01 y RF-02 sobre el repositorio en memoria del núcleo, registrado como proveedor e inyectado en el servicio. Sustituye el endpoint de prueba `GET /`.
 
-- [ ] El servicio recibe el repositorio por inyección de dependencias, no lo crea.
-- [ ] El controlador no contiene lógica: traduce la petición y delega.
-- [ ] Los parámetros de ruta y de *query* se validan: un id no numérico no llega al servicio.
+- [x] El servicio recibe el repositorio por inyección de dependencias, no lo crea.
+- [x] El controlador no contiene lógica: traduce la petición y delega.
+- [x] Los parámetros de ruta y de *query* se validan: un id no numérico no llega al servicio.
 
 ### 2.4 · Catálogo: escritura
 
 **Entregable:** RF-03, RF-04 y RF-05.
 
-- [ ] La validación usa los esquemas del núcleo; el esquema de edición se deriva del de creación.
-- [ ] Un cuerpo inválido devuelve todos los fallos, cada uno con el nombre de su campo.
-- [ ] Los campos desconocidos no llegan a guardarse.
-- [ ] Los identificadores nuevos no se repiten aunque se hayan retirado productos.
+- [x] La validación usa los esquemas del núcleo; el esquema de edición se deriva del de creación.
+- [x] Un cuerpo inválido devuelve todos los fallos, cada uno con el nombre de su campo.
+- [x] Los campos desconocidos no llegan a guardarse.
+- [x] Los identificadores nuevos no se repiten aunque se hayan retirado productos.
 
 ### 2.5 · Errores coherentes
 

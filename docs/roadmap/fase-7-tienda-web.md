@@ -16,12 +16,14 @@
 ### Tienda
 
 - [ ] Aplicación Next.js en `apps/web`, dentro del monorepo.
-- [ ] Catálogo, ficha de producto, carrito y pago.
+- [ ] Catálogo, ficha de producto con imágenes, carrito, envío y pago.
 - [ ] Sesión de usuario.
 
 ### Administración
 
-- [ ] Panel de gestión del catálogo y de los pedidos.
+- [ ] Panel de gestión del catálogo, los pedidos, los envíos y las devoluciones.
+- [ ] Gasto mensual en envíos que paga la tienda y aviso si un cupón o el envío gratis dejan un pedido en pérdidas.
+- [ ] Informes de ventas, devoluciones y beneficio por pedido, producto y mes ([`beneficio.md`](../propuestas/beneficio.md)).
 
 ### Interfaz
 
@@ -30,6 +32,7 @@
 ## Criterios de aceptación
 
 - [ ] El flujo de compra completo funciona contra la API real.
+- [ ] Un pedido sin coste conocido se muestra como incompleto, no con un beneficio inventado.
 - [ ] Las páginas del catálogo se renderizan en el servidor.
 - [ ] Puntuación de accesibilidad de Lighthouse de 90 o más.
 

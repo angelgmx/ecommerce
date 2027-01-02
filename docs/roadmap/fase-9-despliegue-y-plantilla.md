@@ -20,7 +20,7 @@
 - [ ] Base de datos gestionada y almacenamiento de ficheros.
 - [ ] API y web en contenedores, con dominio y HTTPS.
 - [ ] Despliegue automático desde `main`.
-- [ ] Infraestructura documentada en [`despliegue.md`](../arquitectura/despliegue.md).
+- [ ] Infraestructura documentada en `docs/arquitectura/despliegue.md`.
 
 ### Plantilla
 

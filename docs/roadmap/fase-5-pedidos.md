@@ -3,7 +3,7 @@
 - **Estado:** pendiente
 - **Fechas:** 7 – 18 ene 2027
 - **Versión al cerrar:** `v0.5.0`
-- **Decisiones:** ADR previsto: estrategia contra la sobreventa
+- **Decisiones:** [propuesta de envíos](../propuestas/envios.md) · ADR previstos: estrategia contra la sobreventa · impuestos
 
 ## Objetivo
 
@@ -21,6 +21,13 @@
 - [ ] Reserva de stock con caducidad durante el pago.
 - [ ] Claves de idempotencia en la creación de pedidos.
 
+### Envío e importes
+
+- [ ] Zonas, perfiles y métodos de envío. Paga el cliente por defecto; la tienda puede asumirlo por importe, producto o cupón ([`envios.md`](../propuestas/envios.md)).
+- [ ] El pedido copia la dirección, el método, la tarifa, lo cobrado y el coste estimado, y suma al total lo cobrado.
+- [ ] ADR de impuestos y desglose del IVA en el pedido.
+- [ ] Cada línea guarda su coste, su IVA y su parte del descuento ([`beneficio.md`](../propuestas/beneficio.md)).
+
 ### API
 
 - [ ] Historial de pedidos del usuario con paginación por cursor.
@@ -31,6 +38,9 @@
 - [ ] Un test con compras concurrentes de la última unidad crea exactamente un pedido.
 - [ ] Un fallo a mitad del checkout no deja ni pedido ni stock modificado.
 - [ ] Repetir una petición con la misma clave de idempotencia no crea un segundo pedido.
+- [ ] El precio del envío no se puede fijar ni cambiar desde la petición.
+- [ ] La suma de líneas, descuento y envío coincide con el total al céntimo.
+- [ ] Ninguna respuesta pública incluye el coste.
 
 ---
 

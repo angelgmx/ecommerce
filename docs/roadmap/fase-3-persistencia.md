@@ -16,8 +16,9 @@
 
 ### Modelo de datos
 
-- [ ] Modelo documentado en [`modelo-de-datos.md`](../arquitectura/modelo-de-datos.md): relacional, con restricciones en la base de datos (`CHECK`, claves foráneas, `NOT NULL`) e índices justificados por las consultas reales.
+- [ ] Modelo documentado en `docs/arquitectura/modelo-de-datos.md`: relacional, con restricciones en la base de datos (`CHECK`, claves foráneas, `NOT NULL`) e índices justificados por las consultas reales.
 - [ ] ADR sobre el ORM.
+- [ ] Coste privado de cada variante e historial de precios ([`beneficio.md`](../propuestas/beneficio.md)).
 - [ ] Esquema y migraciones versionadas.
 
 ### Implementación
