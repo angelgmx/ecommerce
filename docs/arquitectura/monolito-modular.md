@@ -2,192 +2,288 @@
 
 - **Estado:** vigente
 - **Fase:** 2
-- **Decisiones:** [ADR-0008](../adr/0008-monolito-modular.md) · [ADR-0007](../adr/0007-monorepo.md) · [ADR-0005](../adr/0005-postgresql.md)
+- **Decisiones:** [ADR-0008](../adr/0008-monolito-modular.md) · [ADR-0007](../adr/0007-monorepo.md) · [ADR-0005](../adr/0005-postgresql.md) · [ADR-0003](../adr/0003-datos-inmutables.md)
 
-Diseño interno del backend: cómo se divide el dominio, qué reglas gobiernan las dependencias, quién es dueño de cada dato, cómo se coordinan los módulos y cómo puede evolucionar el sistema.
+Cómo está construido el backend por dentro: en qué partes se divide, qué puede usar cada una, cómo colaboran, dónde viven los datos y cómo crece el sistema sin perder esa forma. Qué funciones tendrá la tienda y cuándo está en [`funcionalidades.md`](../roadmap/funcionalidades.md).
 
 ## 1. Resumen
 
-openecommerce es **un único proceso desplegable con una única base de datos**, cuyo dominio está dividido en **módulos con fronteras explícitas**. Cada módulo es un paquete de pnpm con su propia API pública y es dueño de sus datos. Los módulos no dependen entre sí: cualquier operación que necesite más de uno la implementa un **flujo**, que los orquesta.
+openecommerce es **una sola aplicación**, dividida por dentro en **módulos que no se conocen entre sí**.
 
 ![Monolito modular: la API llama a los flujos, los flujos coordinan los módulos y los módulos solo usan compartido](../assets/diagramas/monolito-modular.png)
 
-## 2. Objetivos
+Cuatro reglas sostienen todo lo demás:
 
-| Atributo de calidad | Qué significa aquí | Cómo lo consigue el diseño |
-| --- | --- | --- |
-| **Modificabilidad** | Cambiar una regla de negocio toca un solo módulo | Alta cohesión dentro del módulo y bajo acoplamiento entre módulos |
-| **Comprensibilidad** | Quien contribuye por primera vez entiende un módulo sin leer el resto | API pública pequeña y misma forma en todos los paquetes |
-| **Testabilidad** | Cada módulo se prueba solo, sin base de datos ni red | Dominio en funciones puras; la infraestructura entra por interfaces |
-| **Simplicidad operativa** | Un despliegue, una base de datos, transacciones locales | Un solo proceso: sin red ni datos repartidos entre servicios |
-| **Evolución** | Poder extraer un módulo a un servicio si algún día lo justifica | Fronteras y propiedad de los datos ya definidas |
+1. Un módulo no usa otro módulo.
+2. Lo que necesita varios módulos va en un flujo.
+3. Cada dato tiene un solo módulo dueño, y entre módulos solo viajan identificadores o copias.
+4. Las reglas del negocio no conocen HTTP, NestJS ni dónde se guardan los datos.
 
-**Lo que no buscamos:**
+Las secciones 3 a 10 describen lo que existe hoy, con los datos en memoria. Lo previsto está solo en la [sección 11](#11-cómo-se-va-montando).
 
-- Escalar ni desplegar los módulos por separado. Una tienda no lo necesita, y pagarlo por adelantado es el error típico de los microservicios prematuros.
-- Que cada módulo use una tecnología distinta.
+## 2. Por qué esta arquitectura
 
-## 3. Estructura y regla de dependencias
+### El problema
 
-| Capa | Paquetes | Responsabilidad | Puede depender de |
+En una tienda todo se toca: comprar implica productos, stock, carrito, cupones y pedidos. Si cualquier archivo puede usar cualquier otro, al principio se avanza rápido y después cada cambio rompe algo lejano. Ya pasó en la fase 1, con un solo paquete: los cupones acabaron en `producto.ts` y `descuentos.ts` mezclaba catálogo, carrito y cupones.
+
+### Las alternativas
+
+| Arquitectura | Fronteras | Coste de operarla | Por qué no, o por qué sí |
 | --- | --- | --- | --- |
-| Aplicación | `apps/api` | Transporte HTTP: rutas, validación de la entrada, traducción de errores a códigos | `flujos`, `modulos/*` |
-| Orquestación | `packages/flujos` | Casos de uso que cruzan módulos | `modulos/*` |
-| Dominio | `packages/modulos/*` | Reglas y datos de una parte del negocio | `compartido` |
-| Base | `packages/compartido` | Abstracciones que usan todos: `Repositorio<T>` | Nada del proyecto |
+| Monolito sin divisiones | Ninguna | Bajo | El acoplamiento crece con cada función |
+| Carpetas por módulo | Por acuerdo | Bajo | Nada impide saltárselas con un `import` |
+| Microservicios | Por red | Alto | Varios despliegues, fallos de red y datos repartidos para una tienda que cabe en un proceso |
+| **Un paquete por módulo** | Las hace cumplir la herramienta | Bajo | Separación real sin pagar el precio de la red |
 
-La regla es una sola: **las dependencias apuntan hacia abajo y nunca en horizontal dentro del dominio.** El grafo de dependencias es acíclico por construcción, así que no puede aparecer un ciclo `catalogo → inventario → catalogo`.
+### Qué se busca
 
-La API puede llamar a un módulo directamente cuando la operación solo afecta a ese módulo (por ejemplo, listar productos). Si afecta a varios, llama a un flujo.
-
-## 4. Módulos
-
-Cada módulo es una parte del negocio con un vocabulario propio. Es lo que en diseño guiado por el dominio se llama un **contexto delimitado**: «disponible» significa algo concreto en `inventario` y nada en `catalogo`.
-
-| Módulo | Datos que posee | Contrato público (ejemplos) | Errores propios | No conoce |
-| --- | --- | --- | --- | --- |
-| `catalogo` | Productos, variantes, árbol de categorías y referencias de variantes | `crearProducto`, `filtrarPorCategoria`, `crearCategoria`, `moverCategoria` | `ProductoNoEncontrado`, `ErrorCategoria`, `SkuOcupado` | Stock, carritos ni pedidos |
-| `inventario` | Existencias y movimientos por `varianteId` | `Inventario`, `disponible`, `aplicar`, `retirar` | `StockInsuficiente`, `ExistenciasNoEncontradas` | Qué es un producto |
-| `carritos` | Líneas: `varianteId` y cantidad | `anadir`, `quitar`, `cambiarCantidad` | — | Precios y stock |
-| `pedidos` | Pedidos, sus líneas copiadas y su estado | `pagar`, `enviar`, `Pedido` | `ErrorPedido` | De dónde salieron las líneas |
-| `promociones` | Cupones y sus condiciones | `crearCupon`, `pausarCupon`, `aplicarCupon` | `CuponNoValido`, `CuponRepetido` | Qué hay en el carrito |
-
-La columna «no conoce» define la frontera tanto como la de responsabilidades: es lo que permite cambiar un módulo sin revisar los demás.
-
-### Pendientes para una tienda completa
-
-| Módulo o cambio | Responsabilidad | Estado |
+| Cualidad | Qué significa aquí | Qué la consigue |
 | --- | --- | --- |
-| `promociones` · límite de usos | Cuántas veces se puede usar un cupón, contando pedidos pagados | 📅 Previsto · fase 5 |
-| `carritos` · dónde vive el carrito | Carrito persistente por cliente o por sesión | 🚧 En proceso · ADR-0012 |
-| `inventario` · reservas | Reservar stock durante el checkout y liberarlo si no se paga | 📅 Previsto · fase 5 |
-| `clientes` | Cuentas, direcciones y roles | 📅 Previsto · fase 4 |
-| `pagos` | Cobros, reembolsos y webhooks del proveedor | 📅 Previsto · fase 6 |
-| `notificaciones` | Emails de pedido confirmado, pagado y enviado, a partir de eventos | 📅 Previsto · fase 6 |
-| `envios` | Métodos y tarifas de envío, seguimiento | 🔍 Evaluando |
-| `impuestos` | IVA por tipo de producto y por destino | 🔍 Evaluando |
-| `facturacion` | Facturas numeradas y Verifactu | 🔍 Evaluando |
-| `devoluciones` | Solicitudes, aprobación y reembolso | 🔍 Evaluando |
+| **Fácil de cambiar** | Una regla de negocio se cambia en un solo módulo | Cada regla tiene un dueño |
+| **Fácil de entender** | Se puede leer un módulo sin conocer los demás | API pública pequeña y misma forma en todos |
+| **Fácil de probar** | Las reglas se prueban sin base de datos ni red | La infraestructura entra desde fuera |
+| **Fácil de operar** | Un solo despliegue | Un único proceso, y una única base de datos cuando llegue |
 
-Cada módulo nuevo entra con su ADR: qué datos posee, qué no conoce y con qué módulos se coordina. Hasta entonces, ninguno de los marcados como «evaluando» es un compromiso.
+**Lo que no se busca:** escalar o desplegar módulos por separado, ni usar una tecnología distinta en cada uno. Cada tienda tiene su propia instalación ([ADR-0002](../adr/0002-una-tienda-por-instalacion.md)) y no lo necesita.
 
-**Forma interna.** Hoy cada módulo es un puñado de funciones puras y tipos derivados de Zod ([ADR-0006](../adr/0006-zod.md)). Cuando crezca se dividirá en `dominio/` (reglas puras), `aplicacion/` (casos de uso del módulo) e `infra/` (repositorios), sin que cambie su API pública.
+## 3. Capas y dependencias
 
-## 5. Contratos entre módulos
+| Capa | Paquetes | Responsabilidad | Puede usar |
+| --- | --- | --- | --- |
+| **Aplicación** | `apps/api` | Traducir HTTP, validar la entrada y conectar las piezas | Todas las de abajo |
+| **Flujos** | `packages/flujos` | Casos de uso que necesitan varios módulos | Módulos y `compartido` |
+| **Módulos** | `packages/modulos/*` | Las reglas y los datos de una parte del negocio | `compartido` |
+| **Base** | `packages/compartido` | Lo mínimo común, como `Repositorio<T>` | Nada del proyecto |
 
-**API pública.** Un paquete solo expone lo que exporta su `index.ts`, y su `package.json` solo abre esa entrada en `exports`. Cualquier otra ruta no se resuelve:
+**Las dependencias van siempre hacia abajo y nunca entre módulos.** Por eso no puede haber ciclos: `catalogo` no usa `inventario`, así que `inventario` nunca acaba dependiendo de sí mismo a través de otro.
+
+`compartido` se mantiene pequeño a propósito. Algo entra solo si lo usan varios módulos **y** no pertenece al negocio de ninguno. Un tipo `Producto` nunca iría ahí: convertiría un detalle del catálogo en una dependencia de todos.
+
+## 4. Los módulos
+
+Un módulo agrupa las reglas, los datos y las palabras de una parte del negocio. En diseño guiado por el dominio se llama **contexto delimitado**.
+
+| Módulo | Es dueño de | Ofrece, entre otras cosas | No conoce |
+| --- | --- | --- | --- |
+| `catalogo` | Productos, variantes, categorías y referencias | `crearProducto`, `filtrarPorCategoria` | Stock, carritos ni pedidos |
+| `inventario` | Existencias y movimientos de cada variante | `Inventario`, `disponible` | Qué es un producto |
+| `carritos` | Líneas: variante y cantidad | `anadir`, `quitar`, `cambiarCantidad` | Precios ni stock |
+| `pedidos` | Pedidos y su estado | `pagar`, `enviar` | De dónde salieron las líneas |
+| `promociones` | Cupones y sus condiciones | `crearCupon`, `aplicarCupon` | Qué hay en el carrito |
+
+La última columna es tan importante como la segunda: **lo que un módulo ignora es lo que puede cambiar sin afectarle.** El inventario cuenta unidades de la variante 7 y le da igual que sea una gorra.
+
+### Dónde se pone una frontera
+
+Algo merece un módulo propio cuando se cumplen las tres condiciones:
+
+1. Tiene **reglas** propias, no solo datos que guardar.
+2. Tiene **datos** que nadie más debería escribir.
+3. Puede **explicarse sin nombrar** a los demás módulos.
+
+Si dos módulos cambian casi siempre juntos, la frontera está mal puesta. Si para explicar una parte de un módulo sobra el resto, quizá sean dos.
+
+### Forma interna
+
+![Un módulo por dentro: flujos y API entran por index.ts; sus reglas, errores y datos quedan detrás](../assets/diagramas/modulo-por-dentro.png)
+
+`index.ts` es la puerta. Detrás están las reglas, los tipos, los errores y los datos, que nadie de fuera puede importar directamente.
+
+Los módulos son funciones, tipos derivados de esquemas de Zod ([ADR-0006](../adr/0006-zod.md)) e interfaces para lo que se guarda. Los datos son inmutables: cambiar algo devuelve una versión nueva.
+
+No hay carpetas por capas dentro de un módulo mientras sea pequeño. Se añadirán en el que lo necesite, sin que se note desde fuera.
+
+## 5. El contrato de un módulo
+
+**Solo existe lo que exporta `index.ts`.** El `package.json` no abre otras rutas internas:
 
 ```ts
-import { aplicarCupon } from "@openecommerce/promociones";                     // ✅ contrato público
+import { aplicarCupon } from "@openecommerce/promociones";                     // ✅
 import { aplicarCupon } from "@openecommerce/promociones/src/promociones.ts";  // ❌ no se resuelve
 ```
 
-Así un módulo puede reorganizarse por dentro sin romper a quien lo usa. Cambiar su `index.ts`, en cambio, es cambiar un contrato y se revisa como tal.
+Un módulo puede reorganizarse por dentro con libertad. Cambiar lo que exporta es cambiar un contrato, y obliga a revisar a quien lo usa.
 
-**Referencias por id.** Un módulo nunca guarda objetos de otro: guarda su identificador. El inventario guarda `varianteId`, no la variante. Se usa el id y no el SKU porque el id es estable y el SKU es un dato de negocio que puede corregirse.
+**Los errores forman parte del contrato.** Cada módulo lanza sus propias clases, como `StockInsuficiente`. No llevan códigos HTTP: la API los traduce según [`api.md`](api.md).
 
-**Errores tipados.** Cada módulo lanza sus propias clases de error. La API las traduce a HTTP en un único filtro de excepciones ([`api.md`](api.md)). Ningún módulo sabe qué es un código `409`.
+**Entre módulos se comparte el `id`, no el objeto.** El inventario guarda `varianteId`. Es estable y no significa nada para el negocio, a diferencia del nombre o el SKU.
 
-## 6. Coordinación: flujos
+## 6. Los flujos
 
-Un flujo es un **caso de uso que cruza módulos**. Recibe lo que necesita, consulta y modifica cada módulo a través de su contrato público y decide el resultado. Es **orquestación**: hay un único sitio donde se lee la secuencia completa.
+Un flujo es un caso de uso que necesita varios módulos. Llama a cada uno por su contrato y decide el orden: la secuencia completa se lee en un solo sitio.
 
-```ts
-// packages/flujos/src/carrito-seguro.ts
-import { buscarVariante } from "@openecommerce/catalogo";
-import { anadir } from "@openecommerce/carritos";
-import { disponible } from "@openecommerce/inventario";
-```
+`retirarProducto`, por ejemplo, necesita tres:
 
-Recorrido del checkout, de la API al pedido:
+![retirarProducto: tres comprobaciones sin cambiar nada y, solo si pasan todas, dos escrituras](../assets/diagramas/flujo-retirar-producto.png)
 
-```
-POST /pedidos                       apps/api: valida el cuerpo y llama al flujo
-└─ checkout(catalogo, inventario, carrito)       packages/flujos
-   ├─ carritos     ¿tiene líneas?
-   ├─ catalogo     ¿existe cada variante? ¿a qué precio?
-   ├─ inventario   ¿hay unidades suficientes?
-   └─ pedidos      crea el pedido con una copia de nombre, SKU y precio
-```
+**Primero se comprueba todo y después se escribe.** Así un error esperado, como un pedido pendiente, nunca deja el trabajo a medias.
 
-Los módulos no se llaman entre sí: todos responden al flujo.
+### Módulo, flujo o API
 
-Hoy los flujos son funciones puras que reciben el estado por parámetro. Desde la fase 3 recibirán los servicios de cada módulo, inyectados por la API.
+| Pregunta | Va en |
+| --- | --- |
+| ¿Es una regla que se explica con los datos de un solo módulo? | Ese módulo |
+| ¿Hay que consultar o cambiar varios módulos? | Un flujo |
+| ¿Trata de rutas, cabeceras o códigos HTTP? | La API |
 
-## 7. Datos
+Un flujo **coordina**, no acumula reglas. Si dentro aparece un cálculo que solo usa datos de un módulo, su sitio es ese módulo. Y si una operación solo toca uno, la API lo llama directamente: un flujo que únicamente reenvía la llamada no aporta nada.
 
-**Propiedad.** Cada dato tiene un único módulo dueño, y solo ese módulo lo escribe. Si otro módulo necesita cambiarlo, pide el cambio a través del contrato público del dueño, nunca escribiendo directamente.
+## 7. Los datos
 
-**Persistencia (fase 3).** Una sola base de datos PostgreSQL, con **un esquema por módulo**: `catalogo.productos`, `inventario.movimientos`…
+### Un solo dueño
 
-- Dentro de un módulo, claves foráneas y restricciones normales.
-- **Entre módulos, sin claves foráneas.** La integridad entre módulos la garantiza el flujo que los coordina. Es el precio de poder separar un módulo algún día.
+Solo el módulo dueño escribe un dato. Los demás le piden el cambio. Si dos partes pudieran modificar el stock, ninguna podría garantizar que nunca es negativo.
 
-**Referencia o copia.** Cuando un módulo necesita un dato de otro, decide si lo consulta cada vez o guarda una copia:
+### Consultar o copiar
+
+Cuando hace falta un dato de otro módulo, hay que decidir qué significa:
+
+![Cuando el precio sube, el carrito muestra el nuevo y el pedido conserva el de la compra](../assets/diagramas/consultar-o-copiar.png)
 
 | Dato | Decisión | Motivo |
 | --- | --- | --- |
-| Precio en el carrito | Referencia: se consulta al catálogo | El cliente paga el precio vigente |
-| Precio, nombre y SKU en el pedido | Copia en el momento de comprar | Lo cobrado es un hecho: no cambia aunque el producto cambie o se retire |
-| Variante en el inventario | Referencia por `varianteId` | El inventario solo necesita saber a qué cuenta pertenecen las unidades |
+| Precio en el carrito | Se consulta | El cliente paga el precio vigente |
+| Nombre, SKU y precio en el pedido | Se copian al comprar | Lo que se vendió es un hecho y no cambia después |
+| Variante en el inventario | Se guarda su `id` | Solo hace falta saber de quién son las unidades |
 
-**Consistencia.** Al haber una sola base de datos, un flujo puede ejecutar sus pasos en **una transacción local** que compartan los repositorios de los módulos que toca. Es consistencia fuerte sin coste de red, y es la mayor ventaja de un monolito frente a los microservicios. Solo los pasos que salen del proceso, como el cobro con un proveedor de pagos, necesitan **compensación**: si el pago falla después de reservar stock, el flujo libera la reserva. El diseño concreto se decide en los ADR de la fase 5 (concurrencia) y la fase 6 (pagos).
+La pregunta es: **si el original cambia mañana, ¿este dato debe cambiar también?** Si la respuesta es no, se copia.
 
-## 8. Cómo se hacen cumplir las reglas
+## 8. Cómo se conectan las piezas
 
-Una regla que solo vive en un documento acaba rompiéndose. Estas las comprueba la máquina:
+Las reglas necesitan guardar datos, pero no deben saber dónde. Se resuelve con una interfaz, el **puerto**, y una clase que la cumple, el **adaptador**:
 
-| Regla | Mecanismo | Qué pasa si se rompe |
+![Las reglas piden un Repositorio, un adaptador lo cumple y la API elige cuál](../assets/diagramas/puertos-y-adaptadores.png)
+
+El puerto dice **qué** se necesita. El adaptador sabe **cómo** se hace.
+
+`retirarProducto` recibe un `Repositorio<Producto>` y un `Inventario`. No crea ninguno ni sabe dónde guardan. Hoy lo hacen en memoria.
+
+**Las piezas se eligen en un solo sitio: `apps/api`.** Cada módulo de NestJS dice qué adaptador se usa para cada puerto y NestJS lo entrega por el constructor. Cambiar de almacén es cambiar esa línea, no las reglas.
+
+Por eso NestJS solo aparece en `apps/api`. El resto es TypeScript normal, que se puede usar en un test o en un script sin arrancar nada.
+
+### Recorrido de una petición
+
+![Recorrido de una petición: pipe, controlador, servicio, flujo o módulo y repositorio; los errores van al filtro](../assets/diagramas/peticion-api.png)
+
+Por ejemplo, `GET /productos/7`:
+
+1. El **pipe** comprueba que `7` es un identificador válido.
+2. El **controlador** pasa el dato al servicio, sin decidir nada.
+3. El **servicio** pide el producto al repositorio. Si la operación tocara varios módulos, llamaría a un flujo.
+4. Si no existe, se lanza `ProductoNoEncontrado`, que no sabe nada de HTTP.
+5. El **filtro** lo traduce a un `404` con el formato común.
+
+## 9. Cómo se hacen cumplir las reglas
+
+Una regla que solo está escrita acaba rompiéndose. Estas las comprueban las herramientas:
+
+| Regla | Quién la comprueba | Si se rompe |
 | --- | --- | --- |
-| Un paquete solo usa lo que declara | pnpm con dependencias estrictas | *Cannot find module* al compilar |
-| Solo se importa la API pública | `exports` con una única entrada `"."` | La ruta interna no se resuelve |
-| El dominio no depende de NestJS ni de infraestructura | Los módulos no lo declaran | *Cannot find module* |
-| Tipos coherentes entre paquetes | `pnpm check` compila todo en orden de dependencias | Error de tipos |
+| Un paquete solo usa lo que declara | pnpm | El paquete no se encuentra |
+| Solo se importa la API pública | `exports` del `package.json` | La ruta no se resuelve |
+| Los módulos no usan NestJS | pnpm: no lo declaran | El paquete no se encuentra |
+| Los contratos encajan | `pnpm check` | Error de tipos |
 
-**Lo que aún no se comprueba solo:** nada impide que alguien añada `@openecommerce/inventario` al `package.json` de `catalogo`. Hoy lo detecta la revisión del pull request. Cuando llegue la integración continua (fase 8) se añadirá una comprobación automática del grafo de dependencias que falle en ese caso.
+**Límites actuales.** Nada impide añadir `@openecommerce/inventario` a las dependencias de `catalogo`: hoy se detecta en la revisión del pull request. Debe ser una comprobación automática cuando haya integración continua.
 
-## 9. Pruebas
+## 10. Pruebas
 
-| Nivel | Qué cubre | Infraestructura |
+La arquitectura decide qué se prueba en cada nivel:
+
+| Nivel | Qué comprueba | Qué necesita |
 | --- | --- | --- |
-| Unitarias de módulo | Las reglas de cada módulo por separado | Ninguna |
-| Unitarias de flujo | La coordinación entre módulos, con datos de ejemplo de cada uno | Ninguna: repositorios en memoria |
-| Integración (fase 3) | Repositorios contra PostgreSQL real | Base de datos de pruebas |
-| End-to-end (fase 2) | La API completa por HTTP | La aplicación arrancada |
+| Módulo | Sus reglas, sin los demás | Nada |
+| Flujo | El orden, los fallos y que no queden cambios a medias | Adaptadores en memoria |
+| API | Rutas, validación y errores por HTTP | La aplicación arrancada |
 
-Los datos de ejemplo que comparten los tests de varios paquetes se publican aparte, como `@openecommerce/catalogo/pruebas`, para no copiarlos en cada test. La cobertura se mide sobre todos los paquetes juntos, con un umbral del 80 %.
+La mayoría de los casos se prueban en los módulos, donde los tests son más rápidos y un fallo señala una sola causa.
 
-## 10. Compromisos
+## 11. Cómo se va montando
 
-| Ganamos | Pagamos |
+La arquitectura se construye por etapas. Cada una añade una pieza cuando hace falta, sin rehacer las reglas anteriores:
+
+![Cinco etapas: dominio, fronteras, API, persistencia y eventos](../assets/diagramas/etapas-arquitectura.png)
+
+| Etapa | Qué cambia en la estructura | Qué no cambia | Estado |
+| --- | --- | --- | --- |
+| **1. Dominio** | Las reglas, en TypeScript y en un solo paquete | — | ✅ Fase 1 |
+| **2. Fronteras** | Un paquete por módulo, y `flujos` para combinarlos | Las reglas | ✅ Fase 2 |
+| **3. API** | NestJS por fuera, conectando adaptadores en memoria | Módulos y flujos | 🚧 Fase 2 |
+| **4. Persistencia** | Adaptadores de PostgreSQL y transacciones en los flujos | Las reglas y el contrato de la API | Fase 3 |
+| **5. Eventos** | Reacciones en segundo plano | Quien publica no conoce a quien reacciona | Fase 6 |
+
+El orden es intencionado: las reglas son lo más valioso y lo que más tarda en quedar bien. Al empezar por ellas, la base de datos y el framework se adaptan al negocio, y no al revés.
+
+Queda una cuestión abierta para la etapa 4: los repositorios son síncronos y una base de datos responde de forma asíncrona. Los contratos tendrán que devolver promesas, y con ellos cambiarán las firmas de los flujos, aunque no sus reglas. Se decide junto con el ORM.
+
+### Los módulos en la base de datos
+
+En la etapa 4, todos los módulos compartirán una base de datos PostgreSQL, con **un esquema para cada uno**: `catalogo.productos`, `inventario.movimientos`.
+
+![Previsto: una base de datos con un esquema por módulo, sin relaciones entre ellos](../assets/diagramas/esquemas-por-modulo.png)
+
+- **Dentro de un módulo**, claves foráneas y restricciones normales.
+- **Entre módulos**, sin claves foráneas. La coherencia la asegura el flujo.
+- **Ninguna consulta mezcla esquemas.** Un `JOIN` entre dos módulos rompería la frontera igual que un `import`.
+
+Como la base de datos es una, un flujo podrá guardar todos sus cambios en **una transacción**: o se aplican todos o ninguno. Será la gran ventaja frente a los microservicios.
+
+Una transacción no cubre lo que ocurre fuera, como cobrar con un proveedor de pagos. Ahí hace falta **compensar**: si el cobro falla, el flujo libera las unidades que había reservado.
+
+### Flujos y eventos
+
+Con la etapa 5 habrá dos formas de colaborar:
+
+![Previsto: lo imprescindible ocurre en la compra; el email y las estadísticas reaccionan después](../assets/diagramas/flujo-o-evento.png)
+
+| | Flujo | Evento |
+| --- | --- | --- |
+| **Se usa cuando** | El paso es parte de la operación | Es una consecuencia |
+| **Si falla** | Falla toda la operación | Se reintenta después |
+| **Ejemplo** | Comprobar el stock al comprar | Enviar el email de confirmación |
+
+Para no perder ningún evento, se guardará en la misma transacción que el cambio que lo provoca y se publicará después. Es el patrón *outbox*.
+
+### Añadir un módulo
+
+1. Comprobar que cumple las tres condiciones de la [sección 4](#dónde-se-pone-una-frontera). Si no, ampliar uno que ya exista.
+2. Escribir su ADR: de qué es dueño y qué no conoce.
+3. Crear el paquete con la misma forma que los demás, sin depender de otro módulo.
+4. Escribir sus reglas y sus tests.
+5. Exportar en `index.ts` solo lo necesario.
+6. Crear los flujos que lo combinen con otros.
+7. Conectarlo en `apps/api`.
+
+Ningún módulo anterior debería cambiar por dentro. Si hay que modificar varios, conviene revisar la frontera antes de seguir.
+
+## 12. Qué se gana y qué se paga
+
+| Se gana | Se paga |
 | --- | --- |
-| Fronteras comprobadas por el compilador | Más paquetes que configurar y compilar en orden |
-| Cambios localizados en un módulo | Operaciones sencillas que pasan a ser un flujo de varios pasos |
-| Transacciones locales y un solo despliegue | No se puede escalar un módulo por separado |
-| Módulos extraíbles en el futuro | Sin claves foráneas entre módulos: la integridad entre ellos depende de los flujos |
-| Copias que conservan la historia | Datos repetidos a propósito, y la decisión de qué copiar en cada caso |
+| Cambios localizados en un módulo | Más paquetes que configurar y compilar en orden |
+| Fronteras que comprueban las herramientas | Operaciones sencillas que pasan a tener varios pasos |
+| Un solo despliegue y, con la base de datos, transacciones locales | Un módulo no se puede escalar por separado |
+| Pedidos que conservan su historia | Datos repetidos a propósito |
+| Módulos independientes también en la base de datos prevista | Sin claves foráneas ni `JOIN` entre ellos |
 
-## 11. Evolución
+### Cuándo habría que replanteárselo
 
-**Eventos de dominio (fase 6).** Algunas reacciones no deben formar parte del caso de uso que las provoca: enviar un email cuando un pedido se paga no puede hacer fallar el pago. Para eso un módulo publicará eventos como `PedidoPagado`, y otros reaccionarán sin que el emisor los conozca (coreografía). Para no perder eventos, se guardarán en la misma transacción que el cambio y se publicarán después (patrón *outbox*).
+Extraer un módulo a un servicio solo tendría sentido con una razón medible: necesita muchos más recursos que el resto o lo mantiene otro equipo con su propio ritmo. El camino está preparado, porque ya tiene su contrato y sus datos separados. El precio sería cambiar llamadas locales por llamadas de red y transacciones por compensaciones.
 
-**Extraer un módulo.** Si un módulo llegara a necesitar escalar o desplegarse por separado, el camino ya está trazado:
-
-1. Su esquema de base de datos ya es suyo y no tiene claves foráneas hacia fuera.
-2. Su contrato público pasa de ser una llamada a una función a ser una API por red.
-3. Los flujos que lo usan sustituyen la llamada local por una llamada remota, y la transacción local por compensación.
-
-No está previsto hacerlo. Que sea posible es una consecuencia de unas buenas fronteras, no un objetivo.
+No está previsto. Que sea posible es una consecuencia de unas buenas fronteras, no el objetivo.
 
 ## Glosario
 
 | Término | Significado |
 | --- | --- |
-| **Módulo** | Paquete que agrupa las reglas y los datos de una parte del negocio |
-| **Contexto delimitado** | Frontera dentro de la cual las palabras del negocio tienen un significado preciso |
+| **Módulo** | Paquete con las reglas y los datos de una parte del negocio |
 | **Flujo** | Caso de uso que coordina varios módulos |
-| **Contrato público** | Lo que un módulo exporta en su `index.ts`; todo lo demás es privado |
-| **Orquestación** | Un componente central decide la secuencia de pasos |
-| **Coreografía** | Cada módulo reacciona a eventos de otros, sin un director |
-| **Compensación** | Acción que deshace el efecto de un paso ya completado cuando falla uno posterior |
-| **Outbox** | Tabla donde se guardan los eventos en la misma transacción que el cambio, para publicarlos después sin perderlos |
+| **Contrato** | Lo que un módulo exporta: funciones, tipos y errores |
+| **Acoplamiento** | Cuánto obliga a cambiar una parte cuando cambia otra |
+| **Puerto** | Interfaz que dice qué necesitan las reglas |
+| **Adaptador** | Clase que cumple un puerto con una tecnología concreta |
+| **Transacción** | Grupo de cambios que se aplican todos o ninguno |
+| **Compensación** | Acción que deshace un paso ya hecho cuando falla uno posterior |
+| **Outbox** | Tabla donde se guardan los eventos junto al cambio, para publicarlos después |

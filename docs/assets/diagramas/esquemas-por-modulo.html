@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Una base de datos, un espacio para cada módulo · openecommerce</title>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Patrick Hand', cursive; background: #f4f7fb; color: #1a2744; min-height: 100vh;
+           display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .eyebrow { font-family: 'Geist Mono', monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+               text-transform: uppercase; color: #3d4f72; margin-bottom: 0.5rem; }
+    h1 { font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; line-height: 1.15; margin-bottom: 1.5rem; }
+    .diagrama { overflow-x: auto; }
+    svg { width: 100%; min-width: 1000px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Arquitectura · openecommerce</p>
+    <h1>Una base de datos, un espacio para cada módulo</h1>
+
+    <div class="diagrama">
+    <svg viewBox="0 0 1000 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="esquemas-por-modulo-title esquemas-por-modulo-desc">
+      <title id="esquemas-por-modulo-title">Una base de datos, un espacio para cada módulo</title>
+      <desc id="esquemas-por-modulo-desc">Previsto para la fase 3: una base de datos PostgreSQL con un esquema por módulo. No hay claves foráneas ni consultas entre esquemas, y un flujo puede guardar en varios dentro de una transacción.</desc>
+      <defs>
+        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(27,79,156,0.14)"/></pattern>
+        <pattern id="rayas-azul" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(27,79,156,0.16)" stroke-width="2.5"/></pattern>
+        <pattern id="rayas-gris" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(26,39,68,0.09)" stroke-width="2.5"/></pattern>
+        <filter id="sketchy" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+        <marker id="punta-1b4f9c" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1b4f9c"/></marker><marker id="punta-c2453d" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c2453d"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f4f7fb"/>
+      <rect width="100%" height="100%" fill="url(#dots)" opacity="0.6"/>
+      <g filter="url(#sketchy)">
+        <rect x="330" y="36" width="340" height="52" rx="6" fill="url(#rayas-azul)" stroke="#1b4f9c" stroke-width="1.8"/>
+        <rect x="40" y="168" width="920" height="140" rx="8" fill="none" stroke="rgba(26,39,68,0.24)" stroke-width="1.2" stroke-dasharray="6,4"/>
+        <rect x="60" y="204" width="160" height="64" rx="6" fill="#ffffff" stroke="#b35c00" stroke-width="1.6"/>
+        <rect x="68" y="212" width="47.3" height="12" rx="2" fill="#fff3bf" stroke="none" stroke-width="1"/>
+        <rect x="240" y="204" width="160" height="64" rx="6" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.6"/>
+        <rect x="248" y="212" width="47.3" height="12" rx="2" fill="#d3f9d8" stroke="none" stroke-width="1"/>
+        <rect x="420" y="204" width="160" height="64" rx="6" fill="#ffffff" stroke="#c2410c" stroke-width="1.6"/>
+        <rect x="428" y="212" width="47.3" height="12" rx="2" fill="#ffe8cc" stroke="none" stroke-width="1"/>
+        <rect x="600" y="204" width="160" height="64" rx="6" fill="#ffffff" stroke="#6741d9" stroke-width="1.6"/>
+        <rect x="608" y="212" width="47.3" height="12" rx="2" fill="#e5dbff" stroke="none" stroke-width="1"/>
+        <rect x="780" y="204" width="160" height="64" rx="6" fill="#ffffff" stroke="#c2255c" stroke-width="1.6"/>
+        <rect x="788" y="212" width="47.3" height="12" rx="2" fill="#ffdeeb" stroke="none" stroke-width="1"/>
+        <path d="M 440,88 L 440,124 L 320,124 L 320,204" fill="none" stroke="#1b4f9c" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#punta-1b4f9c)"/>
+        <path d="M 560,88 L 560,124 L 680,124 L 680,204" fill="none" stroke="#1b4f9c" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#punta-1b4f9c)"/>
+        <path d="M 220,236 L 240,236" fill="none" stroke="#c2453d" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5,4"/>
+        <circle cx="230" cy="236" r="8" fill="#ffffff" stroke="#c2453d" stroke-width="1.4"/><path d="M 226,232 L 234,240 M 234,232 L 226,240" stroke="#c2453d" stroke-width="1.6"/>
+        <path d="M 230,340 L 230,248" fill="none" stroke="#c2453d" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5,4"/>
+      </g>
+      <g>
+        <text x="500.0" y="60" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Flujo</text>
+        <text x="500.0" y="76" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">una transacción: se guarda todo o nada</text>
+        <rect x="50" y="162" width="125" height="12" fill="#f4f7fb"/>
+        <text x="56" y="171" fill="#4a6285" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.14em" xml:space="preserve">POSTGRESQL · FASE 3</text>
+        <text x="91.65" y="221" fill="#b35c00" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">ESQUEMA</text>
+        <text x="140.0" y="242" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Catálogo</text>
+        <text x="140.0" y="258" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">catalogo.productos</text>
+        <text x="271.65" y="221" fill="#2b8a3e" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">ESQUEMA</text>
+        <text x="320.0" y="242" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Inventario</text>
+        <text x="320.0" y="258" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">inventario.movimientos</text>
+        <text x="451.65" y="221" fill="#c2410c" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">ESQUEMA</text>
+        <text x="500.0" y="242" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Carritos</text>
+        <text x="500.0" y="258" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">carritos.lineas</text>
+        <text x="631.65" y="221" fill="#6741d9" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">ESQUEMA</text>
+        <text x="680.0" y="242" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Pedidos</text>
+        <text x="680.0" y="258" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">pedidos.pedidos</text>
+        <text x="811.65" y="221" fill="#c2255c" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">ESQUEMA</text>
+        <text x="860.0" y="242" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Promociones</text>
+        <text x="860.0" y="258" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">promociones.cupones</text>
+        <text x="500" y="148" fill="#1b4f9c" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">GUARDA EN LOS DOS A LA VEZ</text>
+        <text x="230" y="358" fill="#c2453d" font-size="16" font-family="'Patrick Hand', cursive" text-anchor="middle">sin claves foráneas ni consultas entre esquemas</text>
+      </g>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

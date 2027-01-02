@@ -8,6 +8,8 @@ Cambios relevantes de cada versión. Formato basado en [Keep a Changelog](https:
 
 - Documentación técnica en `docs/`: arquitectura, hoja de ruta por fases y registro de decisiones (ADR).
 - API con NestJS en `apps/api`, que usa el núcleo como paquete.
+- API del catálogo: listar, consultar, crear, editar y retirar productos, con un formato de error común.
+- Flujo `darDeAltaProducto`, que crea el producto y las existencias de sus variantes a 0.
 - Categorías como datos de la tienda, en árbol: crear, renombrar, mover y borrar, y el filtro incluye las subcategorías.
 - Cupones como datos de la tienda: se crean, se pausan y pueden tener caducidad e importe mínimo.
 - Flujo `retirarProducto`, que conserva el historial del inventario y una referencia de cada variante ([ADR-0011](docs/adr/0011-productos-retirados.md)).

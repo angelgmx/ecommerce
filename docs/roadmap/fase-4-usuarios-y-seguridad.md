@@ -23,7 +23,7 @@
 
 ### Seguridad
 
-- [ ] Revisión frente al OWASP Top 10 en [`seguridad.md`](../arquitectura/seguridad.md): intento de explotación, corrección y test que lo impide.
+- [ ] Revisión frente al OWASP Top 10 en `docs/arquitectura/seguridad.md`: intento de explotación, corrección y test que lo impide.
 - [ ] Limitación de peticiones en login y registro.
 - [ ] Política de seguridad en `SECURITY.md`: cómo informar de una vulnerabilidad.
 

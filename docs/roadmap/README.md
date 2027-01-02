@@ -15,6 +15,20 @@ El proyecto avanza por fases. Cada una cierra con un entregable funcional, proba
 | [8 · Calidad y entrega](fase-8-calidad-y-entrega.md) | Tests por niveles, Docker y CI | pendiente | 15 – 24 feb 2027 |
 | [9 · Despliegue y plantilla](fase-9-despliegue-y-plantilla.md) | AWS, observabilidad y versión 1.0.0 | pendiente | 25 feb – 18 mar 2027 |
 
+Qué funciones faltan y en qué fase llega cada una: [`funcionalidades.md`](funcionalidades.md).
+
+## Qué nos diferencia
+
+La meta es una tienda open source que dice cuánto se gana de verdad, preparada para vender en España y sin funciones básicas de pago. Tres apuestas guían qué se construye y en qué orden:
+
+| Apuesta | Qué significa | Dónde |
+| --- | --- | --- |
+| **Beneficio real** | Cada pedido descuenta producto, envío, comisión y devoluciones | [`beneficio.md`](../propuestas/beneficio.md) · fases 5 a 7 |
+| **Devoluciones completas** | El cliente la pide, la tienda la gestiona y el stock y el dinero cuadran | Fase 6 |
+| **El dinero siempre cuadra** | IVA, descuentos, envíos y totales exactos al céntimo, con tests | Fases 5 y 6 |
+
+Son objetivos, no funciones disponibles: el estado real es el de la tabla de fases.
+
 ## Definición de terminado
 
 Aplica a todas las fases, además de los criterios propios de cada una:

@@ -17,14 +17,15 @@
 
 ## Qué es
 
-**openecommerce** es el backend de una tienda online que puedes descargar, configurar y desplegar sin depender de una plataforma cerrada: catálogo, carrito, usuarios, pedidos y pagos.
+**openecommerce** es el backend de una tienda online que puedes descargar, configurar y desplegar sin depender de una plataforma cerrada. Está en desarrollo: todavía no sirve para vender.
 
-Está pensado para los problemas que aparecen cuando una tienda vende de verdad:
+**Ya funciona:**
 
 - **Importes exactos:** todos los precios van en céntimos enteros.
-- **Sin sobreventa:** el stock se controla con transacciones en la base de datos.
-- **Un cobro por pedido:** los webhooks de pago son idempotentes.
 - **Pedidos que no cambian:** cada pedido guarda el nombre y el precio del momento de la compra.
+- **Catálogo por HTTP:** listar, consultar, crear, editar y retirar productos. Los datos viven en memoria.
+
+**Lo que viene:** carrito por HTTP, base de datos, usuarios, pagos y tienda web, en la [hoja de ruta](docs/roadmap/README.md).
 
 ## Estado
 
@@ -63,12 +64,14 @@ apps/api              API REST con NestJS
 packages/modulos/*    Un paquete por módulo: catálogo, inventario, carritos, pedidos y promociones
 packages/flujos       Lo que combina módulos: checkout, total con cupón
 packages/compartido   Lo mínimo común a todos
-docs                  Arquitectura, hoja de ruta y decisiones
+docs                  Arquitectura, decisiones, hoja de ruta y propuestas
 ```
 
 Los módulos no dependen de ningún framework ni base de datos, ni unos de otros; la API los usa como librerías. Más detalle en la [arquitectura](docs/arquitectura/README.md) y en el [monorepo](docs/arquitectura/monorepo.md).
 
-**Stack:** TypeScript · NestJS · PostgreSQL · Prisma · Stripe · Redis · Next.js · Vitest · Docker · AWS
+**Stack:** TypeScript · NestJS · Zod · Vitest · pnpm
+
+**Previsto:** PostgreSQL · Stripe · Redis · Next.js · Docker · AWS
 
 ## Contribuir
 

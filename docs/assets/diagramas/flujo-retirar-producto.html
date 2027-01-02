@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Primero se comprueba, después se escribe · openecommerce</title>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Patrick Hand', cursive; background: #f4f7fb; color: #1a2744; min-height: 100vh;
+           display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .eyebrow { font-family: 'Geist Mono', monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+               text-transform: uppercase; color: #3d4f72; margin-bottom: 0.5rem; }
+    h1 { font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; line-height: 1.15; margin-bottom: 1.5rem; }
+    .diagrama { overflow-x: auto; }
+    svg { width: 100%; min-width: 1000px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Arquitectura · openecommerce</p>
+    <h1>Primero se comprueba, después se escribe</h1>
+
+    <div class="diagrama">
+    <svg viewBox="0 0 1000 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flujo-retirar-producto-title flujo-retirar-producto-desc">
+      <title id="flujo-retirar-producto-title">Primero se comprueba, después se escribe</title>
+      <desc id="flujo-retirar-producto-desc">El flujo retirarProducto hace tres comprobaciones en catálogo, pedidos e inventario. Solo si pasan todas, deja el stock a 0 y borra el producto. Si alguna falla, no ha cambiado nada.</desc>
+      <defs>
+        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(27,79,156,0.14)"/></pattern>
+        <pattern id="rayas-azul" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(27,79,156,0.16)" stroke-width="2.5"/></pattern>
+        <pattern id="rayas-gris" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(26,39,68,0.09)" stroke-width="2.5"/></pattern>
+        <filter id="sketchy" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+        <marker id="punta-2b8a3e" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2b8a3e"/></marker><marker id="punta-3d4f72" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3d4f72"/></marker><marker id="punta-c2453d" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c2453d"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f4f7fb"/>
+      <rect width="100%" height="100%" fill="url(#dots)" opacity="0.6"/>
+      <g filter="url(#sketchy)">
+        <rect x="40" y="48" width="540" height="120" rx="8" fill="none" stroke="rgba(26,39,68,0.24)" stroke-width="1.2" stroke-dasharray="6,4"/>
+        <rect x="620" y="48" width="340" height="120" rx="8" fill="none" stroke="rgba(26,39,68,0.24)" stroke-width="1.2" stroke-dasharray="6,4"/>
+        <rect x="60" y="76" width="148" height="64" rx="6" fill="#ffffff" stroke="#b35c00" stroke-width="1.6"/>
+        <rect x="68" y="84" width="52.2" height="12" rx="2" fill="#fff3bf" stroke="none" stroke-width="1"/>
+        <rect x="236" y="76" width="148" height="64" rx="6" fill="#ffffff" stroke="#6741d9" stroke-width="1.6"/>
+        <rect x="244" y="84" width="47.3" height="12" rx="2" fill="#e5dbff" stroke="none" stroke-width="1"/>
+        <rect x="412" y="76" width="148" height="64" rx="6" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.6"/>
+        <rect x="420" y="84" width="62.0" height="12" rx="2" fill="#d3f9d8" stroke="none" stroke-width="1"/>
+        <rect x="640" y="76" width="140" height="64" rx="6" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.6"/>
+        <rect x="648" y="84" width="62.0" height="12" rx="2" fill="#d3f9d8" stroke="none" stroke-width="1"/>
+        <rect x="804" y="76" width="140" height="64" rx="6" fill="#ffffff" stroke="#b35c00" stroke-width="1.6"/>
+        <rect x="812" y="84" width="52.2" height="12" rx="2" fill="#fff3bf" stroke="none" stroke-width="1"/>
+        <path d="M 208,108 L 236,108" fill="none" stroke="#3d4f72" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#punta-3d4f72)"/>
+        <path d="M 384,108 L 412,108" fill="none" stroke="#3d4f72" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#punta-3d4f72)"/>
+        <path d="M 780,108 L 804,108" fill="none" stroke="#3d4f72" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#punta-3d4f72)"/>
+        <path d="M 560,108 L 640,108" fill="none" stroke="#2b8a3e" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#punta-2b8a3e)"/>
+        <path d="M 134,140 L 134,252" fill="none" stroke="#c2453d" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5,4" marker-end="url(#punta-c2453d)"/>
+        <path d="M 310,140 L 310,252" fill="none" stroke="#c2453d" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5,4" marker-end="url(#punta-c2453d)"/>
+        <path d="M 486,140 L 486,252" fill="none" stroke="#c2453d" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5,4" marker-end="url(#punta-c2453d)"/>
+        <rect x="60" y="252" width="500" height="52" rx="6" fill="#ffffff" stroke="#c2453d" stroke-width="1.5"/>
+        <path d="M 874,140 L 874,252" fill="none" stroke="#2b8a3e" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#punta-2b8a3e)"/>
+        <rect x="788" y="252" width="172" height="52" rx="6" fill="#ffffff" stroke="#1a2744" stroke-width="1.5"/>
+      </g>
+      <g>
+        <rect x="50" y="42" width="196" height="12" fill="#f4f7fb"/>
+        <text x="56" y="51" fill="#4a6285" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.14em" xml:space="preserve">1 · COMPROBAR, SIN CAMBIAR NADA</text>
+        <rect x="630" y="42" width="83" height="12" fill="#f4f7fb"/>
+        <text x="636" y="51" fill="#4a6285" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.14em" xml:space="preserve">2 · ESCRIBIR</text>
+        <text x="94.1" y="93" fill="#b35c00" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">CATÁLOGO</text>
+        <text x="134.0" y="114" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">¿Existe?</text>
+        <text x="134.0" y="130" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">el producto</text>
+        <text x="267.65" y="93" fill="#6741d9" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">PEDIDOS</text>
+        <text x="310.0" y="114" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">¿Falta enviarlo?</text>
+        <text x="310.0" y="130" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">pedidos pagados</text>
+        <text x="451.0" y="93" fill="#2b8a3e" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">INVENTARIO</text>
+        <text x="486.0" y="114" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">¿Hay reservas?</text>
+        <text x="486.0" y="130" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">unidades apartadas</text>
+        <text x="679.0" y="93" fill="#2b8a3e" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">INVENTARIO</text>
+        <text x="710.0" y="114" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Stock a 0</text>
+        <text x="710.0" y="130" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">queda en el historial</text>
+        <text x="838.1" y="93" fill="#b35c00" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">CATÁLOGO</text>
+        <text x="874.0" y="114" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Borrar</text>
+        <text x="874.0" y="130" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">sale del catálogo</text>
+        <text x="498" y="210" fill="#c2453d" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.08em" xml:space="preserve">SI FALLA</text>
+        <text x="310.0" y="276" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Error, y todo sigue como estaba</text>
+        <text x="310.0" y="292" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">ProductoNoEncontrado · ProductoConPedidosPendientes · StockInsuficiente</text>
+        <text x="874.0" y="276" fill="#1a2744" font-size="17" font-family="'Patrick Hand', cursive" text-anchor="middle">Producto retirado</text>
+        <text x="874.0" y="292" fill="#3d4f72" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0" xml:space="preserve">su historia se conserva</text>
+      </g>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

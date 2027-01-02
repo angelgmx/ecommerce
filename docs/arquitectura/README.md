@@ -3,18 +3,14 @@ openecommerce separa **qué hace una tienda** (el dominio) de **cómo se expone 
 
 ## Documentos
 
-Esta página es la visión general. Cada parte del sistema tiene su documento, que se completa en la fase en la que se construye:
+Esta página es la visión general. Aquí solo está lo que **ya existe**; lo que se ha diseñado y no se ha construido está en [propuestas](../propuestas/README.md).
 
 | Documento | Contenido | Estado |
 | --- | --- | --- |
 | Visión general (esta página) | Capas, módulos, flujo de compra, principios y estrategia de pruebas | vigente |
-| [`monolito-modular.md`](monolito-modular.md) | Cómo está dividida la tienda en módulos, sus reglas y dónde va cada cosa nueva | vigente |
+| [`monolito-modular.md`](monolito-modular.md) | Por qué el backend está dividido en módulos, sus reglas, cómo se conectan y cómo crece | vigente |
 | [`monorepo.md`](monorepo.md) | Estructura del repositorio, qué hace cada fichero, cómo se usan los paquetes y comandos | vigente |
-| [`api.md`](api.md) | Contrato de la API: recursos, rutas, códigos de estado y formato de error | fase 2 |
-| [`modelo-de-datos.md`](modelo-de-datos.md) | Entidades, relaciones, restricciones e índices | fase 3 |
-| [`seguridad.md`](seguridad.md) | Autenticación, autorización y revisión frente al OWASP Top 10 | fase 4 |
-| [`pagos.md`](pagos.md) | Flujo de pago, webhooks e idempotencia | fase 6 |
-| [`despliegue.md`](despliegue.md) | Infraestructura en AWS, entornos y observabilidad | fase 9 |
+| [`api.md`](api.md) | Contrato de la API: recursos, rutas, códigos de estado y formato de error | vigente, crece con la fase 2 |
 
 ## Capas
 
@@ -22,8 +18,8 @@ Esta página es la visión general. Cada parte del sistema tiene su documento, q
 
 | Capa | Responsabilidad | No debe |
 | --- | --- | --- |
-| **API** | Traducir HTTP al dominio y de vuelta: rutas, validación de entrada, códigos de estado, documentación OpenAPI | Contener reglas de negocio |
-| **Dominio** (flujos y módulos) | Las reglas de la tienda: stock, cantidades, descuentos, estados del pedido | Importar NestJS, Prisma ni nada de infraestructura |
+| **API** | Traducir HTTP al dominio y de vuelta: rutas, validación de entrada, códigos de estado | Contener reglas de negocio |
+| **Dominio** (flujos y módulos) | Las reglas de la tienda: stock, cantidades, descuentos, estados del pedido | Importar NestJS ni nada de infraestructura |
 | **Persistencia** | Guardar y recuperar datos detrás de la interfaz `Repositorio<T>` | Decidir qué es válido para el negocio |
 
 La dependencia va siempre hacia dentro: la API conoce el dominio, el dominio no conoce la API. Así, cambiar de framework o de base de datos no toca las reglas de negocio, y el núcleo se prueba con tests unitarios que no necesitan levantar nada.
@@ -47,7 +43,7 @@ Un paquete por módulo ([ADR-0008](../adr/0008-monolito-modular.md)). Un módulo
 | `carritos` | `carrito.ts` | Añadir, quitar y cambiar cantidad, sin estado mutable |
 | `pedidos` | `pedido.ts` | El pedido y su ciclo de vida: `pendiente → pagado → enviado` |
 | `promociones` | `promociones.ts` | Cupones que crea la tienda: pausarlos, comprobar caducidad e importe mínimo y aplicarlos |
-| `flujos` | `carrito-seguro.ts`, `descuentos.ts`, `checkout.ts`, `retirar-producto.ts` | Carrito con comprobación de stock, subtotal y total con cupón, del carrito al pedido y retirar un producto |
+| `flujos` | `carrito-seguro.ts`, `descuentos.ts`, `checkout.ts`, `dar-de-alta-producto.ts`, `retirar-producto.ts` | Carrito con comprobación de stock, subtotal y total con cupón, del carrito al pedido, y dar de alta y retirar un producto |
 | `compartido` | `repositorio.ts` | Contrato `Repositorio<T>` y su implementación en memoria |
 
 ## Flujo de una compra
@@ -76,7 +72,6 @@ Un paquete por módulo ([ADR-0008](../adr/0008-monolito-modular.md)). Un módulo
 | --- | --- | --- | --- |
 | Unitario | Todos los paquetes, con umbral de cobertura del 80 % | Vitest | Fase 1 |
 | e2e | Cada endpoint de la API: respuesta correcta, validación y errores | Vitest + Supertest | Fase 2 |
-| Integración | Repositorios contra una base de datos de pruebas | Vitest + PostgreSQL en Docker | Fase 3 |
 
 ## Estructura del repositorio
 
